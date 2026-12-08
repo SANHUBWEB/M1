@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANHUB DEPLOY</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0d1117;--card:#161b22;--card2:#1c2128;--border:#30363d;--text:#c9d1d9;
+  --muted:#8b949e;--white:#f0f6fc;--green:#238636;--green-h:#2ea043;
+  --blue:#58a6ff;--red:#da3633;--yellow:#d29922;--shell:#000;
+  --purple:#a371f7;--pink:#ff6bb3;--teal:#39d0c4;--orange:#ff9f43;
+  --grad1:linear-gradient(135deg,#7c5cff,#ff6bb3);
+  --grad2:linear-gradient(135deg,#39d0c4,#58a6ff);
+  --grad3:linear-gradient(135deg,#ff9f43,#ff6bb3);
+  --grad4:linear-gradient(135deg,#2ea043,#39d0c4);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa;--card:#ffffff;--card2:#f0f2f5;--border:#d0d7de;--text:#24292f;
+  --muted:#57606a;--white:#0d1117;--green:#238636;--green-h:#2ea043;
+  --blue:#0969da;--red:#cf222e;--yellow:#9a6700;--shell:#e8eaed;
+  --purple:#8250df;--pink:#e85aa0;--teal:#1a9f92;--orange:#e8730a;
+  --grad1:linear-gradient(135deg,#6c47ff,#e85aa0);
+  --grad2:linear-gradient(135deg,#1a9f92,#0969da);
+  --grad3:linear-gradient(135deg,#e8730a,#e85aa0);
+  --grad4:linear-gradient(135deg,#238636,#1a9f92);
+}
+*{-webkit-tap-highlight-color:transparent;}
+.btn,.nav-btn,.tpl-use,.chip,.copy-mini,.theme-btn,.switch,.use-repo,.del-repo,.tool-use{transition:transform .12s ease,box-shadow .12s ease,background .15s ease,border-color .15s ease,opacity .15s ease;}
+.btn:active,.tpl-use:active,.copy-mini:active,.theme-btn:active{transform:scale(.95);}
+.nav-btn:active{transform:scale(.93);}
+.card,.tool-card,.tpl-card,.site-card,.status-card{animation:cardIn .35s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;}
+body{background:var(--shell);min-height:100vh;display:flex;color:var(--text);}
+.phone{
+  width:100%;height:100vh;min-height:640px;background:var(--bg);
+  overflow:hidden;position:relative;display:grid;grid-template-columns:250px 1fr;
+  color:var(--text);
+}
+.app-bar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px 12px;border-bottom:1px solid var(--border);background:var(--card);
+}
+.app-bar h1{font-size:16px;color:var(--white);display:flex;align-items:center;gap:8px;}
+.theme-btn{
+  background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  width:34px;height:34px;font-size:15px;cursor:pointer;color:var(--text);
+}
+.content{flex:1;overflow-y:auto;padding:16px 16px 90px;}
+.tab{display:none;}
+.tab.active{display:block;animation:fadein .2s;}
+@keyframes fadein{from{opacity:0;}to{opacity:1;}}
+
+.bottom-nav{
+  position:absolute;bottom:0;left:0;right:0;display:flex;background:var(--card);
+  border-top:1px solid var(--border);padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+}
+.nav-btn{
+  flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:6px 2px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:600;
+  border-radius:10px;transition:.15s;
+}
+.nav-btn .ic{font-size:18px;}
+.nav-btn.active{color:var(--green-h);background:rgba(35,134,54,.12);}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+.card h2{font-size:13.5px;color:var(--white);margin-bottom:10px;font-weight:600;display:flex;align-items:center;gap:7px;}
+label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+input[type=text],input[type=url],input[type=password],textarea,select{
+  width:100%;padding:9px 11px;border-radius:8px;background:var(--bg);
+  border:1px solid var(--border);color:var(--white);font-size:13.5px;outline:none;
+  margin-bottom:12px;font-family:inherit;
+}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:140px;resize:vertical;line-height:1.5;}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);}
+.row{display:flex;gap:8px;}
+.row>div{flex:1;min-width:0;}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.chip{
+  background:var(--card2);border:1px solid var(--border);border-radius:99px;
+  padding:5px 10px;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--text);
+}
+.chip.active{background:rgba(35,134,54,.18);border-color:var(--green-h);color:var(--green-h);}
+.chip .x{opacity:.6;font-weight:700;}
+.chip .x:hover{opacity:1;color:var(--red);}
+.chip.add{color:var(--blue);border-style:dashed;}
+
+.file-drop{
+  border:1.5px dashed var(--border);border-radius:10px;padding:12px;text-align:center;
+  margin-bottom:12px;cursor:pointer;background:var(--bg);font-size:11.5px;color:var(--muted);
+}
+.file-drop.drag{border-color:var(--green-h);background:rgba(35,134,54,.08);}
+.file-drop b{color:var(--blue);}
+#fileInput{display:none;}
+
+.btn{border:none;cursor:pointer;border-radius:9px;font-size:13px;font-weight:600;padding:10px 14px;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn-green{background:var(--green);color:#fff;width:100%;}
+.btn-green:hover{background:var(--green-h);}
+.btn-green:disabled{background:#484f58;color:#9198a1;cursor:not-allowed;}
+.btn-blue{background:var(--blue);color:#fff;width:100%;}
+.btn-blue:hover{opacity:.92;}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);flex:1;}
+.btn-ghost:hover{border-color:var(--blue);}
+.btn-red{background:rgba(218,54,51,.15);color:var(--red);border:1px solid rgba(218,54,51,.4);flex:1;}
+.btn-red:hover{background:rgba(218,54,51,.25);}
+.btn-row{display:flex;gap:8px;}
+
+.tip{font-size:11px;line-height:1.55;background:rgba(56,139,253,.09);border-left:3px solid var(--blue);padding:8px 10px;border-radius:0 6px 6px 0;color:var(--blue);margin-bottom:12px;}
+.tip.warn{background:rgba(210,153,34,.1);border-left-color:var(--yellow);color:var(--yellow);}
+a{color:var(--blue);}
+
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:11px;max-height:170px;overflow-y:auto;margin-top:4px;display:none;}
+.log.show{display:block;}
+.log div{padding:2px 0;}
+.log .ok{color:var(--green-h);}.log .err{color:var(--red);}.log .info{color:var(--muted);}
+
+.status-card{display:none;border:1px solid rgba(63,185,80,.45);background:linear-gradient(180deg, rgba(35,134,54,.14), var(--card));border-radius:14px;padding:16px;margin-bottom:14px;}
+.status-card.show{display:block;}
+.url-out{padding:10px 12px;border-radius:9px;background:var(--bg);border:1px dashed var(--border);display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;}
+.url-out code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--green-h);word-break:break-all;flex:1;min-width:140px;}
+.copy-mini{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 9px;font-size:10.5px;cursor:pointer;}
+.build-status{font-size:11.5px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.open-btn{display:block;text-align:center;background:var(--blue);color:#fff;padding:9px;border-radius:8px;text-decoration:none;font-weight:600;font-size:12.5px;margin-bottom:10px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;}
+.toggle-info b{font-size:12px;color:var(--white);display:block;}
+.toggle-info span{font-size:10.5px;color:var(--muted);}
+.switch{position:relative;width:42px;height:24px;flex:0 0 42px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;inset:0;background:#30363d;border-radius:99px;transition:.2s;}
+.slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#8b949e;border-radius:50%;transition:.2s;}
+.switch input:checked+.slider{background:var(--green);}
+.switch input:checked+.slider:before{transform:translateX(18px);background:#fff;}
+.pub-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;}
+.pub-badge.on{background:rgba(35,134,54,.2);color:var(--green-h);}
+.pub-badge.off{background:rgba(218,54,51,.15);color:#ff7b72;}
+
+.tpl-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;}
+.tpl-icon{font-size:26px;flex:0 0 auto;}
+.tpl-body{flex:1;min-width:0;}
+.tpl-body h3{font-size:13px;color:var(--white);margin-bottom:2px;}
+.tpl-body p{font-size:11px;color:var(--muted);}
+.tpl-use{background:var(--green);color:#fff;border:none;border-radius:7px;padding:7px 11px;font-size:11.5px;font-weight:600;cursor:pointer;flex:0 0 auto;}
+
+.site-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+.site-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.site-top b{font-size:13px;color:var(--white);}
+.badge-sm{font-size:9.5px;padding:2px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--border);color:var(--muted);}
+.badge-sm.live{color:var(--green-h);border-color:rgba(35,134,54,.5);}
+
+.hist-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.hist-item:last-child{border-bottom:none;}
+.hist-ic{font-size:16px;}
+.hist-body b{font-size:12.5px;color:var(--white);display:block;}
+.hist-body span{font-size:10.5px;color:var(--muted);}
+.empty-note{text-align:center;color:var(--muted);font-size:12px;padding:24px 10px;}
+
+.preview-frame{width:100%;height:220px;border:1px solid var(--border);border-radius:10px;margin-top:8px;background:#fff;}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+/* ===== MODERN DESKTOP UX/UI ===== */
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;}
+.brand-text{min-width:0;}
+.brand-text h1{font-size:14px;color:var(--white);font-weight:800;letter-spacing:.2px;white-space:nowrap;}
+.brand-sub{display:none;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px;letter-spacing:.2px;}
+
+@media (min-width:801px){
+  .phone{grid-template-columns:250px 1fr;grid-template-rows:auto 1fr;}
+  .app-bar{
+    grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;
+    justify-content:flex-start;padding:22px 16px;background:linear-gradient(180deg,var(--card),var(--bg));
+    border-right:1px solid var(--border);border-bottom:0;z-index:5;position:relative;overflow:hidden;
+  }
+  .app-bar::before{
+    content:"";position:absolute;top:-60px;left:-60px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(46,160,67,.16),transparent 70%);pointer-events:none;
+    animation:blobFloat 9s ease-in-out infinite;
+  }
+  .brand-badge{width:34px;height:34px;font-size:17px;flex:0 0 auto;}
+  .brand-text h1{font-size:15px;white-space:normal;}
+  .brand-sub{display:block;}
+  .bottom-nav{
+    grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,var(--card),var(--bg));
+    border:0;border-right:1px solid var(--border);
+    padding:14px 8px 16px;position:relative;overflow-y:auto;
+  }
+  .nav-btn{
+    flex:0 0 auto;width:100%;flex-direction:row;justify-content:flex-start;gap:12px;
+    padding:11px 13px;color:var(--muted);font-size:12.5px;font-weight:650;border-radius:11px;
+    text-align:left;transition:transform .15s,background .15s,color .15s,box-shadow .2s;position:relative;
+  }
+  .nav-btn .ic{font-size:17px;width:20px;text-align:center;}
+  .nav-btn:hover{background:var(--card2);color:var(--white);transform:translateX(3px);}
+  .nav-btn.active{color:var(--green-h);background:rgba(35,134,54,.13);box-shadow:inset 3px 0 0 var(--green-h);}
+  .content{grid-column:2;grid-row:1/3;overflow-y:auto;padding:30px 36px 48px;position:relative;
+    background:
+      radial-gradient(circle at 88% 0%, rgba(88,166,255,.06), transparent 26%),
+      radial-gradient(circle at 12% 0%, rgba(46,160,67,.04), transparent 22%),
+      var(--bg);
+  }
+  .tab{display:none;max-width:1180px;margin:0 auto;}
+  .tab.active{display:block;animation:tabSlide .32s cubic-bezier(.16,1,.3,1) both;}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.018),transparent),var(--card);
+    border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.10);
+  }
+  .card:hover{border-color:rgba(88,166,255,.35);}
+  .card h2{font-size:15px;margin-bottom:14px;}
+  .row{gap:14px;}
+  input[type=text],input[type=url],input[type=password],textarea,select{
+    padding:11px 13px;border-radius:10px;font-size:13.5px;transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(88,166,255,.10);}
+  textarea{min-height:320px;}
+  .file-drop{padding:18px;border-radius:12px;margin-bottom:14px;background:rgba(0,0,0,.06);transition:.2s;}
+  .file-drop:hover{border-color:var(--blue);}
+  .btn{border-radius:10px;padding:11px 15px;}
+  .btn-green{box-shadow:0 8px 18px rgba(35,134,54,.18);}
+  .btn-green:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(35,134,54,.26);}
+  .status-card{border-radius:18px;padding:20px;box-shadow:0 12px 35px rgba(35,134,54,.08);}
+  .tpl-card,.site-card{border-radius:15px;padding:15px;box-shadow:0 7px 22px rgba(0,0,0,.07);transition:transform .15s,border-color .15s,box-shadow .2s;}
+  .tpl-card:hover,.site-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 14px 30px rgba(0,0,0,.14);}
+  .preview-frame{height:380px;border-radius:14px;}
+  .log{max-height:220px;border-radius:12px;}
+  .hist-item{padding:13px 4px;}
+  .empty-note{padding:42px 10px;}
+
+  .home-grid{display:grid;grid-template-columns:1fr;gap:20px;}
+  .home-main{min-width:0;}
+  .guide-card{background:linear-gradient(160deg,rgba(88,166,255,.08),var(--card));}
+  .guide-step{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px;}
+  .guide-step:last-child{margin-bottom:0;}
+  .guide-step .g-num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--grad2);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .guide-step b{display:block;font-size:12px;color:var(--white);margin-bottom:2px;}
+  .guide-step span{font-size:11px;color:var(--muted);line-height:1.4;}
+  #tab-home::after{
+    content:"Desktop workspace • Auto-saved locally • Live preview";
+    display:block;color:var(--muted);font-size:10px;text-align:center;margin-top:4px;
+  }
+}
+@keyframes blobFloat{0%,100%{transform:translate(0,0);}50%{transform:translate(14px,18px);}}
+@media (min-width:1100px){
+  .home-grid{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);align-items:start;}
+  .home-side{position:sticky;top:0;}
+}
+@media (max-width:800px){
+  body{padding:0;}
+  .phone{display:flex;flex-direction:column;height:100vh;border-radius:0;}
+  .app-bar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+    padding:14px 16px;border-right:0;border-bottom:1px solid var(--border);min-height:62px;}
+  .brand-text h1{font-size:16px;}
+  .theme-btn{width:36px;height:36px;}
+  .content{padding:16px 14px 88px;}
+  .bottom-nav{
+    position:absolute;left:0;right:0;top:auto;bottom:0;width:100%;height:auto;
+    flex-direction:row;gap:0;background:var(--card);border-top:1px solid var(--border);
+    padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -8px 25px rgba(0,0,0,.12);
+  }
+  .nav-btn{width:auto;flex:1;justify-content:center;flex-direction:column;gap:3px;padding:7px 2px;
+    font-size:9px;text-align:center;}
+  .nav-btn .ic{font-size:18px;width:auto;}
+  .nav-btn.active{box-shadow:none;}
+  .card{padding:16px;border-radius:14px;}
+  textarea{min-height:220px;}
+  .preview-frame{height:300px;}
+}
+@media (min-width:801px) and (max-width:1050px){
+  .phone{grid-template-columns:210px 1fr;}
+  .content{padding:22px;}
+}
+
+/* ===== PROFESSIONAL TOOLKIT UI ===== */
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.tool-card{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.10);transition:.2s}
+.tool-card:hover{transform:translateY(-2px);border-color:var(--blue)}
+.tool-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tool-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(88,166,255,.10);font-size:22px}
+.tool-card h3{font-size:15px;color:var(--white);margin:0}
+.tool-card p{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+.tool-output{margin-top:14px;padding:14px;border:1px dashed var(--border);border-radius:13px;background:var(--bg);display:none}
+.tool-output.show{display:block}
+.qr-wrap{text-align:center}
+.qr-wrap img{width:180px;height:180px;border-radius:10px;background:#fff;padding:8px;display:block;margin:8px auto 12px}
+.small-note{font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+@media(max-width:800px){.tool-grid{grid-template-columns:1fr}.tool-card{padding:16px}}
+
+/* ===== TOAST NOTIFICATIONS ===== */
+.toast-stack{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:320px;}
+.toast{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:12px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.22);font-size:12.5px;color:var(--text);display:flex;align-items:flex-start;gap:9px;animation:toastIn .25s ease;}
+.toast.ok{border-left-color:var(--green-h);}
+.toast.err{border-left-color:var(--red);}
+.toast .t-ic{font-size:16px;flex:0 0 auto;line-height:1.3;}
+.toast .t-msg{flex:1;line-height:1.45;}
+.toast.leaving{animation:toastOut .2s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(24px) scale(.96);}to{opacity:1;transform:translateX(0) scale(1);}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(24px);}}
+@media(max-width:800px){.toast-stack{left:12px;right:12px;top:12px;max-width:none;}}
+
+/* ===== CONFETTI ===== */
+.confetti-piece{position:fixed;top:-12px;width:8px;height:14px;z-index:9998;pointer-events:none;opacity:.9;border-radius:2px;animation:confettiFall linear forwards;}
+@keyframes confettiFall{to{transform:translateY(105vh) rotate(600deg);opacity:0;}}
+
+/* ===== DEPLOY STEPPER ===== */
+.stepper{display:flex;justify-content:space-between;gap:4px;margin-bottom:14px;}
+.step{flex:1;text-align:center;position:relative;}
+.step .dot{width:26px;height:26px;border-radius:50%;background:var(--card2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);margin:0 auto 6px;transition:.25s;}
+.step .lbl{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+.step::after{content:"";position:absolute;top:13px;left:50%;width:100%;height:2px;background:var(--border);z-index:-1;}
+.step:last-child::after{display:none;}
+.step.done .dot{background:var(--green);border-color:var(--green);color:#fff;}
+.step.done::after{background:var(--green);}
+.step.active .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(88,166,255,.18);}
+.step.err .dot{background:var(--red);border-color:var(--red);color:#fff;}
+
+/* ===== EMPTY STATES ===== */
+.empty-note{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.empty-note .e-ic{font-size:30px;opacity:.6;}
+
+/* ===== LOGO MARK ===== */
+.brand-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--green-h),var(--blue));font-size:15px;margin-right:2px;box-shadow:0 4px 12px rgba(35,134,54,.35);}
+
+/* ===== PROGRESS BAR ===== */
+.progress-wrap{display:none;margin-bottom:14px;}
+.progress-wrap.show{display:block;animation:cardIn .3s ease both;}
+.progress-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.progress-top .p-text{font-size:11.5px;color:var(--muted);font-weight:600;}
+.progress-top .p-pct{font-size:15px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+.progress-track{width:100%;height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--border);overflow:hidden;position:relative;}
+.progress-fill{height:100%;width:0%;border-radius:99px;background:var(--grad1);background-size:200% 100%;transition:width .5s cubic-bezier(.4,0,.2,1);position:relative;animation:gradientMove 2s linear infinite;}
+.progress-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 1.3s linear infinite;}
+@keyframes shimmer{from{transform:translateX(-100%);}to{transform:translateX(100%);}}
+@keyframes gradientMove{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+.progress-fill.err{background:var(--red);animation:none;}
+.progress-fill.err::after{display:none;}
+
+/* ===== HOSTING STAT TILES ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px;}
+.stat-tile{border-radius:16px;padding:16px 14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.15);}
+.stat-tile.g1{background:var(--grad1);}.stat-tile.g2{background:var(--grad2);}
+.stat-tile.g3{background:var(--grad3);}.stat-tile.g4{background:var(--grad4);}
+.stat-tile .s-ic{font-size:20px;opacity:.9;}
+.stat-tile .s-num{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:.3px;}
+.stat-tile .s-lbl{font-size:10.5px;opacity:.92;font-weight:600;margin-top:2px;}
+.conn-row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:14px;}
+.conn-dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:0 0 auto;}
+.conn-dot.on{background:var(--green-h);box-shadow:0 0 0 4px rgba(46,160,67,.18);animation:pulseDot 1.8s ease-in-out infinite;}
+.conn-dot.busy{background:var(--yellow);box-shadow:0 0 0 4px rgba(210,153,34,.18);animation:pulseDotY 1s ease-in-out infinite;}
+.conn-dot.bad{background:var(--red);box-shadow:0 0 0 4px rgba(218,54,51,.18);animation:pulseDotR 1.8s ease-in-out infinite;}
+@keyframes pulseDotY{0%,100%{box-shadow:0 0 0 0 rgba(210,153,34,.35);}50%{box-shadow:0 0 0 5px rgba(210,153,34,0);}}
+@keyframes pulseDotR{0%,100%{box-shadow:0 0 0 0 rgba(218,54,51,.35);}50%{box-shadow:0 0 0 5px rgba(218,54,51,0);}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(46,160,67,.35);}50%{box-shadow:0 0 0 6px rgba(46,160,67,0);}}
+.conn-row b{font-size:12.5px;color:var(--white);display:block;}
+.conn-row span{font-size:10.5px;color:var(--muted);}
+
+/* ===== SITE CARD ===== */
+.site-card{padding:13px 14px;}
+.site-top{margin-bottom:9px;}
+.site-name-wrap{display:flex;align-items:center;gap:7px;min-width:0;}
+.site-name-wrap b{font-size:13px;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;}
+.site-badges{display:flex;gap:5px;flex-shrink:0;}
+.site-link-row{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:6px 8px;margin-bottom:9px;}
+.site-link-row code{font-size:10px;color:var(--blue);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mini-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer;flex:0 0 auto;font-weight:600;}
+.mini-btn:hover{border-color:var(--blue);}
+.site-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.site-toggle-mini{display:flex;align-items:center;gap:7px;}
+.site-toggle-mini span{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.switch.sm{width:34px;height:20px;flex:0 0 34px;}
+.switch.sm .slider:before{height:14px;width:14px;left:3px;bottom:3px;}
+.switch.sm input:checked+.slider:before{transform:translateX(14px);}
+.site-mini-actions{display:flex;gap:5px;}
+.site-qr-inline{display:none;text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+.site-qr-inline.show{display:block;animation:cardIn .25s ease both;}
+.site-qr-inline img{width:110px;height:110px;border-radius:8px;background:#fff;padding:6px;}
+
+/* ===== WEBSITE NOTES ===== */
+.note-input-row{display:flex;gap:8px;margin-bottom:12px;}
+.note-input-row input{margin-bottom:0;flex:1;min-width:0;}
+.note-input-row button{width:auto;flex:0 0 auto;}
+.note-list{list-style:none;counter-reset:notecount;}
+.note-item{counter-increment:notecount;display:flex;align-items:flex-start;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;}
+.note-item .n-num{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--grad1);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.note-item .n-txt{flex:1;font-size:12.5px;color:var(--text);line-height:1.5;word-break:break-word;padding-top:2px;}
+.note-item .n-del{flex:0 0 auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px;}
+.note-item .n-del:hover{color:var(--red);}
+
+/* ===== TAB SLIDE ANIMATION ===== */
+.tab.active{animation:tabSlide .28s cubic-bezier(.16,1,.3,1) both;}
+@keyframes tabSlide{from{opacity:0;transform:translateY(10px) scale(.99);}to{opacity:1;transform:translateY(0) scale(1);}}
+.nav-btn.active .ic{animation:iconPop .3s ease;}
+@keyframes iconPop{0%{transform:scale(1);}45%{transform:scale(1.28);}100%{transform:scale(1);}}
+
+/* ===== TRAFFIC-LIGHT SIGNAL DOTS ===== */
+.signal-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto;}
+.signal-dot.green{background:var(--green-h);animation:sigGreen 1.7s ease-in-out infinite;}
+.signal-dot.yellow{background:var(--yellow);animation:sigYellow 1s ease-in-out infinite;}
+.signal-dot.red{background:var(--red);animation:sigRed 1.7s ease-in-out infinite;}
+.signal-dot.grey{background:var(--muted);}
+@keyframes sigGreen{0%{box-shadow:0 0 0 0 rgba(46,160,67,.55);}70%{box-shadow:0 0 0 7px rgba(46,160,67,0);}100%{box-shadow:0 0 0 0 rgba(46,160,67,0);}}
+@keyframes sigYellow{0%{box-shadow:0 0 0 0 rgba(210,153,34,.55);}70%{box-shadow:0 0 0 6px rgba(210,153,34,0);}100%{box-shadow:0 0 0 0 rgba(210,153,34,0);}}
+@keyframes sigRed{0%{box-shadow:0 0 0 0 rgba(218,54,51,.55);}70%{box-shadow:0 0 0 7px rgba(218,54,51,0);}100%{box-shadow:0 0 0 0 rgba(218,54,51,0);}}
+.signal{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;}
+
+/* ===== PUBLIC/PRIVATE VISIBILITY BUTTONS ===== */
+.vis-btn-row{display:flex;gap:8px;margin-bottom:14px;}
+.vis-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:11px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.vis-btn.active{border-color:var(--blue);background:rgba(88,166,255,.13);color:var(--white);box-shadow:0 0 0 1px var(--blue) inset;}
+.vis-btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* ===== HOSTING SITE LIST ===== */
+.host-site{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:12px 13px;margin-bottom:10px;}
+.host-site-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.host-site-top b{font-size:12.5px;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;}
+.host-site-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* ===== APK BUILDER STUDIO STYLES (MODERN GREEN PILL UI) ===== */
+.apk-studio-wrap{max-width:680px;margin:0 auto;}
+.apk-preview-banner{
+  background:linear-gradient(135deg, rgba(16,185,129,0.18), rgba(52,211,153,0.12));
+  border:1px solid rgba(16,185,129,0.35);
+  border-radius:18px;padding:14px 18px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.apk-preview-banner:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,185,129,0.15);}
+.apk-preview-left{display:flex;align-items:center;gap:14px;}
+.apk-mini-phone{
+  width:38px;height:56px;border:2.5px solid var(--muted);border-radius:10px;
+  background:var(--card);position:relative;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.apk-mini-phone::before{
+  content:"";position:absolute;top:4px;width:12px;height:2px;background:var(--muted);border-radius:2px;
+}
+.apk-preview-banner b{display:block;font-size:14.5px;color:var(--white);margin-bottom:2px;}
+.apk-preview-banner span{font-size:11.5px;color:var(--muted);}
+.apk-chevron{font-size:18px;color:var(--muted);font-weight:700;}
+
+.apk-sec-label{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:10px;display:block;text-transform:none;letter-spacing:0;}
+.apk-pill-switch{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  background:var(--card);border:1px solid var(--border);border-radius:999px;
+  padding:6px;margin-bottom:16px;
+}
+.apk-pill-btn{
+  border:none;border-radius:999px;padding:10px 8px;font-size:12.5px;font-weight:700;
+  background:transparent;color:var(--text);cursor:pointer;transition:.2s;
+}
+.apk-pill-btn.active{
+  background:#10b981;color:#ffffff;box-shadow:0 4px 14px rgba(16,185,129,0.35);
+}
+
+.apk-box{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:18px;margin-bottom:18px;
+}
+.apk-big-input{
+  width:100%;padding:14px 16px;border-radius:14px;background:var(--bg);
+  border:1px solid var(--border);color:var(--white);font-size:14px;outline:none;
+  margin-bottom:8px;transition:.2s;
+}
+.apk-big-input:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,0.16);}
+.apk-helper{font-size:11.5px;color:var(--muted);margin-bottom:14px;display:block;}
+
+.apk-chips-title{font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:8px;display:block;text-transform:uppercase;letter-spacing:.4px;}
+.apk-platform-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.apk-plat-chip{
+  border:1px solid var(--border);background:var(--bg);color:var(--text);
+  border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;
+  transition:.15s;
+}
+.apk-plat-chip:hover,.apk-plat-chip.active{
+  border-color:#10b981;background:rgba(16,185,129,0.12);color:#10b981;
+}
+
+.apk-progress-row{display:flex;align-items:center;gap:12px;margin:18px 0 22px;}
+.apk-pct-badge{
+  background:#6366f1;color:#fff;font-size:11.5px;font-weight:800;
+  padding:5px 12px;border-radius:999px;min-width:48px;text-align:center;
+  box-shadow:0 4px 12px rgba(99,102,241,0.3);
+}
+.apk-prog-track{flex:1;height:8px;background:var(--card2);border-radius:999px;overflow:hidden;border:1px solid var(--border);}
+.apk-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#6366f1,#10b981);border-radius:999px;transition:width .4s ease;}
+
+.apk-btn-outline-pill{
+  width:100%;padding:14px;border-radius:999px;border:1.5px solid var(--white);
+  background:transparent;color:var(--white);font-size:14.5px;font-weight:700;
+  cursor:pointer;margin-bottom:12px;transition:.15s;
+}
+.apk-btn-outline-pill:hover{background:rgba(255,255,255,0.06);}
+.apk-btn-green-pill{
+  width:100%;padding:15px;border-radius:999px;border:none;
+  background:#10b981;color:#ffffff;font-size:15px;font-weight:700;
+  cursor:pointer;box-shadow:0 8px 22px rgba(16,185,129,0.35);transition:.15s;
+}
+.apk-btn-green-pill:hover{background:#059669;transform:translateY(-1px);}
+.apk-btn-green-pill:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+.apk-step-pane{display:none;}
+.apk-step-pane.active{display:block;animation:cardIn .25s ease both;}
+
+/* Full Live Preview Modal */
+.apk-modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:999;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.apk-modal-overlay.open{display:flex;}
+.apk-modal-card{
+  background:var(--card);border:1px solid var(--border);border-radius:24px;
+  padding:20px;max-width:360px;width:100%;text-align:center;position:relative;
+}
+.android-mockup{
+  width:270px;height:510px;background:#090d14;border:3px solid #30363d;border-radius:36px;
+  padding:10px;box-shadow:0 20px 45px rgba(0,0,0,.35);margin:10px auto;
+}
+.android-screen{
+  width:100%;height:100%;background:#fff;border-radius:26px;overflow:hidden;
+  display:flex;flex-direction:column;position:relative;
+}
+.android-status{
+  height:22px;background:#10b981;color:#fff;font-size:10px;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;padding:0 12px;
+}
+.android-actionbar{
+  height:42px;background:#10b981;color:#fff;display:flex;align-items:center;gap:9px;
+  padding:0 12px;font-size:13px;font-weight:700;
+}
+.android-actionbar img{width:24px;height:24px;border-radius:6px;background:#fff;object-fit:cover;}
+.android-web{flex:1;position:relative;background:#f6f8fa;}
+.android-web iframe{width:100%;height:100%;border:none;display:block;}
+.android-splash{
+  position:absolute;inset:0;background:var(--card);display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;z-index:5;color:var(--white);
+}
+.android-splash img{width:68px;height:68px;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.3);}
+.apk-result-box{
+  display:none;margin-top:14px;padding:14px;border-radius:14px;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45);font-size:12px;line-height:1.6;
+}
+.apk-result-box.show{display:block;animation:cardIn .3s ease both;}
+</style>
+</head>
+<body>
+<div class="toast-stack" id="toastStack"></div>
+<div class="phone">
+  <div class="app-bar">
+    <div class="brand-row">
+      <div class="brand"><span class="brand-badge">🚀</span><div class="brand-text"><h1>SANHUB DEPLOY</h1><p class="brand-sub">Website & APK Deployment Studio</p></div></div>
+      <button class="theme-btn" id="themeBtn">🌙</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME TAB -->
+    <div class="tab active" id="tab-home"><div style="margin-bottom:18px;"><div style="font-size:11px;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:1px;">Dashboard</div><div style="font-size:27px;font-weight:750;color:var(--white);margin-top:5px;">Deploy your website</div><div style="font-size:12px;color:var(--muted);margin-top:5px;">GitHub Pages deployment ko simple aur fast rakho.</div></div>
+      <div class="home-grid">
+      <div class="home-main">
+      <div class="card">
+        <h2>📦 Repository</h2>
+        <label>Website Name</label>
+        <input type="text" id="repoName" value="my-website" style="margin-bottom:12px;">
+        <div class="toggle-row">
+          <div class="toggle-info"><b>Visibility</b><span id="visibilityDesc">Public — sabko dikhegi</span></div>
+          <label class="switch"><input type="checkbox" id="repoPrivateToggle"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📝 Files</h2>
+        <div class="chip-row" id="chipRow"></div>
+        <div class="file-drop" id="fileDrop">
+          📎 Files <b>drag & drop</b> karo (html/css/js/images) ya click karo
+          <input type="file" id="fileInput" multiple>
+        </div>
+        <textarea id="siteCode" spellcheck="false"></textarea>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-ghost" id="loadBtn">🔄 Load Existing</button>
+          <button class="btn btn-ghost" id="previewBtn">👁 Preview</button>
+          <button class="btn btn-red" id="clearCodeBtn">🗑 Clear Code</button>
+        </div>
+        <iframe class="preview-frame" id="previewFrame" style="display:none;"></iframe>
+      </div>
+
+      <button class="btn btn-green" id="deployBtn" style="margin-bottom:12px;">⚡ Deploy / Update Website</button>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-top"><span class="p-text" id="progressText">Starting…</span><span class="p-pct" id="progressPct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="stepper" id="deployStepper" style="display:none;">
+        <div class="step" data-step="account"><div class="dot">1</div><div class="lbl">Login</div></div>
+        <div class="step" data-step="repo"><div class="dot">2</div><div class="lbl">Repo</div></div>
+        <div class="step" data-step="files"><div class="dot">3</div><div class="lbl">Files</div></div>
+        <div class="step" data-step="pages"><div class="dot">4</div><div class="lbl">Pages</div></div>
+        <div class="step" data-step="live"><div class="dot">5</div><div class="lbl">Live</div></div>
+      </div>
+      <div class="log" id="log"></div>
+      </div>
+
+      <aside class="home-side">
+      <div class="card guide-card">
+        <h2>✨ Quick Guide</h2>
+        <div class="guide-step"><span class="g-num">1</span><div><b>Token daalo</b><span>Settings tab me GitHub token save karo</span></div></div>
+        <div class="guide-step"><span class="g-num">2</span><div><b>Naam + code</b><span>Website name aur HTML/CSS/JS files daalo</span></div></div>
+        <div class="guide-step"><span class="g-num">3</span><div><b>Deploy dabao</b><span>Kuch seconds me live link mil jayega</span></div></div>
+      </div>
+
+      <div class="status-card" id="statusCard">
+        <h2>🎉 Website Ready <span class="pub-badge on" id="pubBadge">ON</span></h2>
+        <div class="url-out"><code id="finalUrl"></code><button class="copy-mini" data-copy="finalUrl">Copy</button></div>
+        <div class="build-status" id="buildStatus"><span class="signal-dot yellow" id="buildSignal"></span><span id="buildStatusText"></span></div>
+        <a class="open-btn" id="openBtn" href="#" target="_blank">🌐 Website Kholo</a>
+        <button class="btn btn-green" id="convertToApkShortcut" style="margin-bottom:10px;">📱 Is Website Ka APK Banao</button>
+        <div class="toggle-row">
+          <div class="toggle-info"><b>Published</b><span>Off = site offline (repo safe rehta hai)</span></div>
+          <label class="switch"><input type="checkbox" id="publishToggle" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="vis-btn-row" style="margin-top:10px;">
+          <button class="vis-btn" id="setPublicBtn" data-mode="public"><span class="signal-dot green"></span>🌍 Public ON</button>
+          <button class="vis-btn" id="setPrivateBtn" data-mode="private"><span class="signal-dot red"></span>🔒 Private ON</button>
+        </div>
+
+      <div class="tool-card">
+        <div class="tool-head">
+          <div class="tool-icon">🔳</div>
+          <div>
+            <h3>Website QR Code</h3>
+            <p>Website ready hone ke baad live URL ka QR yaha dikhega.</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost" id="generateQrBtn" style="width:100%;">🔄 Refresh QR</button>
+        <div class="tool-output" id="qrOutput">
+          <div class="qr-wrap">
+            <b style="font-size:12px;color:var(--white);">Scan karke website kholo</b>
+            <img id="qrImage" alt="Website QR Code">
+            <div id="qrUrl" style="font-size:10.5px;color:var(--muted);word-break:break-all;"></div>
+            <button class="btn btn-ghost" id="downloadQrBtn" style="margin-top:10px;width:100%;">⬇️ Download QR</button>
+          </div>
+        </div>
+      </div>
+      </div>
+      </aside>
+      </div>
+    </div>
+
+    <!-- APK BUILDER TAB (MODERN PILL UI) -->
+    <div class="tab" id="tab-apk">
+      <div class="apk-studio-wrap">
+        <!-- Top Mint Live Preview Banner -->
+        <div class="apk-preview-banner" id="openFullPreviewBanner">
+          <div class="apk-preview-left">
+            <div class="apk-mini-phone">
+              <span style="font-size:14px;">📱</span>
+            </div>
+            <div>
+              <b>Live preview</b>
+              <span>Tap to expand full preview</span>
+            </div>
+          </div>
+          <div class="apk-chevron">›</div>
+        </div>
+
+        <!-- STEP 1: Source, Name, Email -->
+        <div class="apk-step-pane active" id="apkWizardStep1">
+          <span class="apk-sec-label">What do you have?</span>
+          <div class="apk-pill-switch">
+            <button type="button" class="apk-pill-btn active" id="apkModeUrlBtn">Link</button>
+            <button type="button" class="apk-pill-btn" id="apkModeHtmlBtn">HTML code</button>
+            <button type="button" class="apk-pill-btn" id="apkModeZipBtn">ZIP file</button>
+          </div>
+
+          <div class="apk-box">
+            <!-- Link Mode -->
+            <div id="apkUrlGroup">
+              <label class="apk-sec-label">Your link</label>
+              <input type="url" class="apk-big-input" id="apkWebUrl" placeholder="https://my-app.vercel.app" value="https://sanzonenfotech.netlify.app">
+              <span class="apk-helper">Works with Vercel, Netlify, GitHub Pages, Claude, Base44, Google Apps Script, or any public website.</span>
+
+              <span class="apk-chips-title">Built with</span>
+              <div class="apk-platform-chips" id="apkPlatformChips">
+                <button type="button" class="apk-plat-chip" data-sample="https://claude.ai">Claude</button>
+                <button type="button" class="apk-plat-chip" data-sample="https://my-app.vercel.app">Vercel</button>
+                <button type="button" class="apk-plat-chip active" data-sample="https://sanzonenfotech.netlify.app">Netlify</button>
+                <button type="button" class="apk-plat-chip" data-sample="https://sanhubweb.github.io">GitHub Pages</button>
+                <button type="button" class="apk-plat-chip" data-sample="https://app.base44.com">Base44</button>
+                <button type="button" class="apk-plat-chip" data-sample="https://script.google.com">Google Apps Script</button>
+                <button type="button" class="apk-plat-chip" data-sample="https://sanzone.in">My own site</button>
+              </div>
+            </div>
+
+            <!-- HTML Code Mode -->
+            <div id="apkHtmlGroup" style="display:none;">
+              <label class="apk-sec-label">Your HTML code</label>
+              <textarea id="apkCustomHtmlCode" rows="5" placeholder="<!DOCTYPE html><html>...</html> (Khali chhodne par Home tab ka index.html use hoga)" style="margin-bottom:6px;"></textarea>
+              <span class="apk-helper" style="margin-bottom:0;">Single-file HTML code paste karein ya Home tab ka code auto-pack karein.</span>
+            </div>
+
+            <!-- ZIP File Mode -->
+            <div id="apkZipGroup" style="display:none;">
+              <label class="apk-sec-label">Upload Website ZIP / HTML File</label>
+              <input type="file" id="apkZipFileInput" accept=".zip,.html,.htm" class="apk-big-input" style="padding:11px;">
+              <span class="apk-helper" style="margin-bottom:0;">Apni website ki .zip ya .html file select karein.</span>
+            </div>
+          </div>
+
+          <label class="apk-sec-label">App name</label>
+          <input type="text" class="apk-big-input" id="apkAppName" placeholder="e.g. SANZONE Store" value="SANZONE Store">
+          <span class="apk-helper">Your application name. Choose wisely</span>
+
+          <label class="apk-sec-label">Email</label>
+          <input type="email" class="apk-big-input" id="apkUserEmail" placeholder="you@example.com">
+          <span class="apk-helper">Your contact email. We do not share it with third party</span>
+
+          <!-- Progress Pill Bar -->
+          <div class="apk-progress-row">
+            <span class="apk-pct-badge" id="apkWizardPct">0%</span>
+            <div class="apk-prog-track"><div class="apk-prog-fill" id="apkWizardFill" style="width:0%;"></div></div>
+          </div>
+
+          <button type="button" class="apk-btn-outline-pill" id="apkStep1BackBtn">Back</button>
+          <button type="button" class="apk-btn-green-pill" id="apkStep1NextBtn">Next step</button>
+        </div>
+
+        <!-- STEP 2: Icon, Theme Color, Package ID & Real APK Compile -->
+        <div class="apk-step-pane" id="apkWizardStep2">
+          <div class="apk-box">
+            <label class="apk-sec-label">App Icon (PNG/JPG)</label>
+            <input type="file" id="apkIconInput" accept="image/*" class="apk-big-input" style="padding:11px;">
+            <span class="apk-helper">Phone home screen par dikhne wala app logo chunein.</span>
+
+            <div class="row">
+              <div>
+                <label class="apk-sec-label">Package ID</label>
+                <input type="text" class="apk-big-input" id="apkPkgId" value="in.sanzone.store">
+              </div>
+              <div>
+                <label class="apk-sec-label">Theme Color</label>
+                <input type="color" id="apkThemeColor" value="#10b981" style="width:100%;height:48px;border-radius:14px;border:1px solid var(--border);background:var(--bg);padding:4px;cursor:pointer;">
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:6px;">
+              <div>
+                <label class="apk-sec-label">Top Action Bar</label>
+                <select id="apkShowBar" class="apk-big-input" style="padding:12px;">
+                  <option value="yes">Show App Title Bar</option>
+                  <option value="no">Full Screen (No Bar)</option>
+                </select>
+              </div>
+              <div>
+                <label class="apk-sec-label">Builder Repo</label>
+                <input type="text" class="apk-big-input" id="apkBuilderRepo" value="sanhub-apk-builder">
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Pill Bar (50% -> 100%) -->
+          <div class="apk-progress-row">
+            <span class="apk-pct-badge" id="apkWizardPct2">50%</span>
+            <div class="apk-prog-track"><div class="apk-prog-fill" id="apkWizardFill2" style="width:50%;"></div></div>
+          </div>
+
+          <button type="button" class="apk-btn-outline-pill" id="apkStep2BackBtn">Back</button>
+          <button type="button" class="apk-btn-green-pill" id="buildApkNowBtn">🚀 Build APK</button>
+
+          <div class="log" id="apkLog" style="margin-top:14px;"></div>
+
+          <div class="apk-result-box" id="apkResultBox">
+            <b id="apkResultHeading" style="color:#10b981;font-size:13.5px;">⏳ APK Compile Ho Raha Hai (Auto-Checking...)</b>
+            <p id="apkResultDesc" style="margin-top:6px;color:var(--text);">2–3 minute mein yahan seedha <b>.apk</b> download button aa jayega (zip extract karne ki zaroorat nahi).</p>
+            <div id="apkDirectDownloadArea" style="display:none;margin-top:12px;">
+              <a class="apk-btn-green-pill" id="apkDirectDownloadBtn" href="#" download style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">⬇️ Direct Download .APK File</a>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <a class="open-btn" id="apkActionsLink" href="#" target="_blank" style="flex:1;margin-bottom:0;background:var(--card2);border:1px solid var(--border);color:var(--text);">🔍 GitHub Actions Log</a>
+              <button class="btn btn-ghost" id="checkApkRunBtn" style="flex:0 0 auto;">🔄 Check Now</button>
+            </div>
+            <div id="apkRunStatusText" style="margin-top:8px;font-size:11px;color:var(--muted);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Expandable Phone Preview Modal -->
+      <div class="apk-modal-overlay" id="apkPreviewModal">
+        <div class="apk-modal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <b style="font-size:14px;color:var(--white);">📱 Live Android Preview</b>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="mini-btn" id="apkTestSplashBtn">▶ Splash</button>
+              <button type="button" class="mini-btn" id="closeFullPreviewModal">✕ Close</button>
+            </div>
+          </div>
+          <div class="android-mockup">
+            <div class="android-screen">
+              <div class="android-status" id="apkPrevStatus">
+                <span>6:52 PM</span>
+                <span>5G • 100%</span>
+              </div>
+              <div class="android-actionbar" id="apkPrevBar">
+                <img id="apkPrevIconSm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='bold' text-anchor='middle' fill='%2310b981'%3ES%3C/text%3E%3C/svg%3E" alt="icon">
+                <span id="apkPrevTitle">SANZONE Store</span>
+              </div>
+              <div class="android-web">
+                <div class="android-splash" id="apkPrevSplash">
+                  <img id="apkPrevIconLg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" alt="splash">
+                  <b id="apkPrevSplashName" style="font-size:14px;">SANZONE Store</b>
+                </div>
+                <iframe id="apkPrevIframe" src="https://sanzonenfotech.netlify.app"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SITES TAB -->
+    <div class="tab" id="tab-sites"><div style="margin-bottom:18px;"><div style="font-size:27px;font-weight:750;color:var(--white);">My Websites</div><div style="font-size:12px;color:var(--muted);margin-top:5px;">Repositories aur live websites manage karo.</div></div>
+      <div class="card">
+        <h2>📁 Meri Websites</h2>
+        <button class="btn btn-ghost" id="refreshSitesBtn" style="width:100%;margin-bottom:4px;">🔄 Refresh List</button>
+      </div>
+      <div id="sitesList"><div class="empty-note"><span class="e-ic">🔑</span>Token daal ke "Refresh List" dabao.</div></div>
+
+      <div class="card" style="margin-top:14px;">
+        <h2>📝 Website Notes</h2>
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">Website se jude important notes yaha number-wise save karo.</p>
+        <div class="note-input-row">
+          <input type="text" id="siteNoteInput" placeholder="Note likho aur Add dabao...">
+          <button class="btn btn-green" id="siteNoteAddBtn" style="flex:0 0 auto;">➕ Add</button>
+        </div>
+        <ol class="note-list" id="siteNoteList"></ol>
+      </div>
+    </div>
+
+    <!-- HOSTING TAB -->
+    <div class="tab" id="tab-hosting"><div style="margin-bottom:18px;"><div style="font-size:27px;font-weight:750;color:var(--white);">Hosting</div><div style="font-size:12px;color:var(--muted);margin-top:5px;">Kitni websites connect / live hain — sab details ek jagah.</div></div>
+      <div class="card">
+        <h2>📊 Hosting Overview</h2>
+        <button class="btn btn-ghost" id="refreshHostingBtn" style="width:100%;margin-bottom:14px;">🔄 Refresh Details</button>
+        <div class="stat-grid">
+          <div class="stat-tile g1"><div class="s-ic">📦</div><div class="s-num" id="statTotal">0</div><div class="s-lbl">Total Repos</div></div>
+          <div class="stat-tile g4"><div class="s-ic">🟢</div><div class="s-num" id="statLive">0</div><div class="s-lbl">Live Websites</div></div>
+          <div class="stat-tile g2"><div class="s-ic">🌍</div><div class="s-num" id="statPublic">0</div><div class="s-lbl">Public</div></div>
+          <div class="stat-tile g3"><div class="s-ic">🔒</div><div class="s-num" id="statPrivate">0</div><div class="s-lbl">Private</div></div>
+        </div>
+        <div class="conn-row">
+          <div class="conn-dot" id="connDot"></div>
+          <div style="flex:1;"><b id="connName">Not connected</b><span id="connSub">Token daal ke connect karo (Settings tab)</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🗂️ Meri Hosted Websites</h2>
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:2px;">Har website ka live status, visibility aur delete — sab yahi se.</p>
+      </div>
+      <div id="hostList"><div class="empty-note"><span class="e-ic">🔄</span>"Refresh Details" dabao list dekhne ke liye.</div></div>
+
+      <div class="card" style="margin-top:4px;">
+        <h2>👁️ Visitor Tracking</h2>
+        <div class="tip warn">⚠️ GitHub Pages ek <b>static hosting</b> hai — isme koi server/backend nahi hota, isliye kisi bhi tool se real visitor <b>IP address</b>, unki visit history, ya <b>IP block/unblock</b> karna GitHub Pages par technically possible nahi hai (GitHub khud bhi ye data nahi deta).</div>
+        <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">Agar tumhe real visitor analytics (kitni baar dekha, kahan se aaye) chahiye to website me ek free analytics service (jaise Cloudflare Web Analytics ya Google Analytics) ka script add karna padega — wo apna dashboard alag se dega. Blocking ke liye Cloudflare jaisi service ko domain ke aage lagana padta hai.</p>
+        <div class="toggle-row" style="margin-top:12px;">
+          <div class="toggle-info"><b>Simple Visitor Counter</b><span>Deploy ke waqt Settings → Extra Options me "Visitor Counter" on karo</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES TAB -->
+    <div class="tab" id="tab-templates"><div style="margin-bottom:18px;"><div style="font-size:27px;font-weight:750;color:var(--white);">Templates</div><div style="font-size:12px;color:var(--muted);margin-top:5px;">Ready-made starter designs choose karo.</div></div>
+      <div class="card"><h2>🎨 Templates</h2><p style="font-size:11.5px;color:var(--muted);">Select karke seedha edit karo</p></div>
+      <div id="tplList"></div>
+
+      <div class="card" style="margin-top:4px;">
+        <h2>🛠️ Extra Tools</h2>
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Quick utilities — deploy ke bina bhi kaam aayenge</p>
+      </div>
+
+      <div class="tool-grid">
+        <!-- 1. UPDATE HTML FILE -->
+        <div class="tool-card">
+          <div class="tool-head">
+            <div class="tool-icon">🔄</div>
+            <div>
+              <h3>Update Website File</h3>
+              <p>Already publish ki hui file load karo, edit karo, aur seedha update push karo.</p>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>File Name</label><input type="text" id="updFileName" value="index.html"></div>
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-ghost" id="updLoadBtn">📥 Load File</button>
+            <button class="btn btn-green" id="updPushBtn">⬆️ Push Update</button>
+          </div>
+          <textarea id="updFileContent" spellcheck="false" placeholder="Pehle 'Load File' dabao..." style="min-height:180px;"></textarea>
+          <div class="small-note">Repo Name aur Token, Home / Settings tab me jo daala hai wahi use hoga.</div>
+        </div>
+
+        <!-- 2. QR GENERATOR (general) -->
+        <div class="tool-card">
+          <div class="tool-head">
+            <div class="tool-icon">🔳</div>
+            <div>
+              <h3>QR Code Generator</h3>
+              <p>Koi bhi link ya text daal ke turant QR code banao.</p>
+            </div>
+          </div>
+          <input type="text" id="genQrText" placeholder="https://example.com ya koi bhi text">
+          <button class="btn btn-green" id="genQrBtn" style="width:100%;">🔳 Generate QR</button>
+          <div class="tool-output" id="genQrOutput">
+            <div class="qr-wrap">
+              <img id="genQrImage" alt="QR Code">
+              <div id="genQrTextOut" style="font-size:10.5px;color:var(--muted);word-break:break-all;"></div>
+              <button class="btn btn-ghost" id="genQrDownloadBtn" style="margin-top:10px;width:100%;">⬇️ Download QR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. NOTEPAD -->
+        <div class="tool-card">
+          <div class="tool-head">
+            <div class="tool-icon">📝</div>
+            <div>
+              <h3>Notepad</h3>
+              <p>Quick notes, code snippets ya reminders — auto-save hoti hai.</p>
+            </div>
+          </div>
+          <textarea id="notepadArea" placeholder="Yaha likho... auto-save ho jayega" style="min-height:180px;"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="notepadCopyBtn">📋 Copy</button>
+            <button class="btn btn-ghost" id="notepadDownloadBtn">⬇️ .txt</button>
+            <button class="btn btn-red" id="notepadClearBtn">🗑 Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab" id="tab-history"><div style="margin-bottom:18px;"><div style="font-size:27px;font-weight:750;color:var(--white);">Deploy History</div><div style="font-size:12px;color:var(--muted);margin-top:5px;">Recent deployment activity yahan dikhegi.</div></div>
+      <div class="card">
+        <h2>🕘 Deploy History</h2>
+        <button class="btn btn-ghost" id="clearHistBtn" style="width:100%;">🗑 Clear History</button>
+      </div>
+      <div id="histList"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div class="tab" id="tab-settings"><div style="margin-bottom:18px;"><div style="font-size:27px;font-weight:750;color:var(--white);">Settings</div><div style="font-size:12px;color:var(--muted);margin-top:5px;">GitHub, domain aur extra deployment options.</div></div>
+      <div class="card">
+        <h2>🔑 GitHub Token</h2>
+        <div class="tip">Token nahi hai? <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=sanhub-deploy&type=classic" target="_blank">Yaha banao</a> — <b>repo</b> aur <b>workflow</b> (APK build ke liye) scopes tick karo.</div>
+        <div class="tip warn">⚠️ "Fine-grained" page khule to top pe "Tokens (classic)" tab pe jao, warna 404 aayega.</div>
+        <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxx" style="margin-bottom:8px;">
+        <div class="toggle-row">
+          <div class="toggle-info"><b>Token yaad rakho</b><span>Is browser me save ho (safe rakho)</span></div>
+          <label class="switch"><input type="checkbox" id="rememberToken"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🌍 Custom Domain</h2>
+        <label>Apna Domain (optional)</label>
+        <input type="text" id="customDomain" placeholder="mywebsite.com">
+        <div class="tip">Domain daalne ke baad deploy karo — CNAME file auto-ban jayegi. DNS me apne domain provider ke paas <code>A record</code> ya <code>CNAME</code> GitHub ki taraf point karna hoga.</div>
+      </div>
+
+      <div class="card">
+        <h2>⚙️ Extra Options</h2>
+        <div class="toggle-row" style="margin-bottom:10px;">
+          <div class="toggle-info"><b>Auto README.md</b><span>Deploy ke saath README bhi ban jayegi</span></div>
+          <label class="switch"><input type="checkbox" id="autoReadme" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><b>Visitor Counter</b><span>Website pe views badge dikhega</span></div>
+          <label class="switch"><input type="checkbox" id="addCounter"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <p style="text-align:center;font-size:10.5px;color:var(--muted);">Sab kuch tumhare browser aur GitHub ke beech direct hota hai — koi third-party server nahi.</p>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-tab="home"><span class="ic">🏠</span>Home</button>
+    <button class="nav-btn" data-tab="apk"><span class="ic">📱</span>APK Build</button>
+    <button class="nav-btn" data-tab="sites"><span class="ic">📁</span>Sites</button>
+    <button class="nav-btn" data-tab="hosting"><span class="ic">🌐</span>Hosting</button>
+    <button class="nav-btn" data-tab="templates"><span class="ic">🎨</span>Templates</button>
+    <button class="nav-btn" data-tab="history"><span class="ic">🕘</span>History</button>
+    <button class="nav-btn" data-tab="settings"><span class="ic">⚙️</span>Settings</button>
+  </div>
+</div>
+
+<script>
+/* ================= STATE ================= */
+const DEFAULT_HTML = '<!DOCTYPE html>\n<html lang="hi">\n<head>\n<meta charset="UTF-8">\n<title>Meri Website</title>\n</head>\n<body style="font-family:sans-serif;text-align:center;padding:80px 20px;background:#0d1117;color:#fff;">\n  <h1>🎉 Meri Website Live Hai!</h1>\n  <p>GitHub Pages se auto-deploy hui hai.</p>\n</body>\n</html>';
+
+let files = { "index.html": { content: DEFAULT_HTML, encoding: "utf-8" } };
+let activeFile = "index.html";
+let liveState = { username: null, repoName: null };
+let history_ = [];
+try { history_ = JSON.parse(localStorage.getItem("gh_deploy_history") || "[]"); } catch(e){ history_ = []; }
+
+/* ================= THEME ================= */
+const themeBtn = document.getElementById("themeBtn");
+let theme = localStorage.getItem("gh_deploy_theme") || "dark";
+applyTheme();
+themeBtn.addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; localStorage.setItem("gh_deploy_theme", theme); applyTheme(); });
+function applyTheme(){ document.documentElement.setAttribute("data-theme", theme); themeBtn.textContent = theme === "dark" ? "🌙" : "☀️"; }
+
+/* ================= TABS ================= */
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.getAttribute("data-tab")).classList.add("active");
+    if (btn.getAttribute("data-tab") === "apk") updateApkPreview();
+  });
+});
+function goToTab(name){ document.querySelector('.nav-btn[data-tab="'+name+'"]').click(); }
+
+/* ================= TOKEN REMEMBER ================= */
+const tokenInput = document.getElementById("token");
+const rememberToken = document.getElementById("rememberToken");
+const savedToken = localStorage.getItem("gh_deploy_token");
+if (savedToken) { tokenInput.value = savedToken; rememberToken.checked = true; }
+rememberToken.addEventListener("change", () => {
+  if (!rememberToken.checked) localStorage.removeItem("gh_deploy_token");
+  else if (tokenInput.value.trim()) localStorage.setItem("gh_deploy_token", tokenInput.value.trim());
+});
+tokenInput.addEventListener("input", () => { if (rememberToken.checked) localStorage.setItem("gh_deploy_token", tokenInput.value.trim()); });
+
+/* ================= HELPERS ================= */
+function log(msg, type) {
+  const logBox = document.getElementById("log");
+  logBox.classList.add("show");
+  const line = document.createElement("div");
+  line.className = type || "info";
+  line.textContent = msg;
+  logBox.appendChild(line);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+function clearLog(){ const l=document.getElementById("log"); l.innerHTML=""; l.classList.remove("show"); }
+
+function apkLog(msg, type) {
+  const box = document.getElementById("apkLog");
+  box.classList.add("show");
+  const line = document.createElement("div");
+  line.className = type || "info";
+  line.textContent = msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+function clearApkLog(){ const l=document.getElementById("apkLog"); l.innerHTML=""; l.classList.remove("show"); }
+
+/* ================= TOASTS ================= */
+function showToast(msg, type){
+  const stack = document.getElementById("toastStack");
+  if (!stack) return;
+  const t = document.createElement("div");
+  t.className = "toast" + (type ? " " + type : "");
+  const icon = type === "ok" ? "✅" : type === "err" ? "❌" : "ℹ️";
+  t.innerHTML = '<span class="t-ic">'+icon+'</span><span class="t-msg"></span>';
+  t.querySelector(".t-msg").textContent = msg;
+  stack.appendChild(t);
+  setTimeout(() => {
+    t.classList.add("leaving");
+    setTimeout(() => t.remove(), 220);
+  }, 4200);
+}
+
+/* ================= CONFETTI ================= */
+function fireConfetti(){
+  const colors = ["#238636","#2ea043","#58a6ff","#d29922","#f0f6fc"];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (2.2 + Math.random() * 1.4) + "s";
+    p.style.animationDelay = (Math.random() * 0.3) + "s";
+    p.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4200);
+  }
+}
+
+/* ================= DEPLOY STEPPER ================= */
+function stepperShow(){ const s=document.getElementById("deployStepper"); if(s) s.style.display="flex"; }
+function stepperReset(){
+  document.querySelectorAll("#deployStepper .step").forEach(el => el.classList.remove("done","active","err"));
+}
+function stepperSet(name, state){
+  const order = ["account","repo","files","pages","live"];
+  const idx = order.indexOf(name);
+  document.querySelectorAll("#deployStepper .step").forEach((el, i) => {
+    el.classList.remove("active","err");
+    if (state === "err" && i === idx) { el.classList.add("err"); return; }
+    if (i < idx || (i === idx && state === "done")) el.classList.add("done");
+    else if (i === idx && state === "active") el.classList.add("active");
+  });
+  const pctMap = { account:12, repo:32, files:60, pages:85, live:100 };
+  const textMap = {
+    account:"Account check ho raha hai...", repo:"Repository taiyaar ho raha hai...",
+    files:"Files upload ho rahi hain...", pages:"GitHub Pages enable ho rahi hai...",
+    live:"Website live ho gayi! 🎉"
+  };
+  if (state === "err") setProgress(pctMap[name] || 0, "Error — rok diya gaya", true);
+  else setProgress(pctMap[name] || 0, textMap[name] || "");
+}
+function setProgress(pct, text, isErr){
+  const wrap = document.getElementById("progressWrap");
+  const fill = document.getElementById("progressFill");
+  const pctEl = document.getElementById("progressPct");
+  const txtEl = document.getElementById("progressText");
+  if (!wrap) return;
+  wrap.classList.add("show");
+  fill.style.width = pct + "%";
+  fill.classList.toggle("err", !!isErr);
+  pctEl.textContent = pct + "%";
+  if (text) txtEl.textContent = text;
+}
+function progressReset(){
+  const wrap = document.getElementById("progressWrap");
+  if (wrap) wrap.classList.remove("show");
+  const fill = document.getElementById("progressFill");
+  if (fill) { fill.style.width = "0%"; fill.classList.remove("err"); }
+}
+function b64EncodeUnicode(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64DecodeUnicode(str){ return decodeURIComponent(escape(atob(str))); }
+async function gh(path, token, options) {
+  options = options || {};
+  const res = await fetch("https://api.github.com" + path, {
+    method: options.method || "GET",
+    headers: { "Authorization": "token " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  let data = null; try { data = await res.json(); } catch(e){}
+  return { ok: res.ok, status: res.status, data };
+}
+function addHistory(action, repo) {
+  history_.unshift({ time: new Date().toLocaleString(), action, repo });
+  history_ = history_.slice(0, 40);
+  localStorage.setItem("gh_deploy_history", JSON.stringify(history_));
+  renderHistory();
+}
+
+/* ================= FILE CHIPS ================= */
+const chipRow = document.getElementById("chipRow");
+const siteCode = document.getElementById("siteCode");
+
+function renderChips() {
+  chipRow.innerHTML = "";
+  Object.keys(files).forEach(name => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (name === activeFile ? " active" : "");
+    chip.innerHTML = name + (name !== "index.html" ? ' <span class="x" data-del="'+name+'">✕</span>' : "");
+    chip.addEventListener("click", (e) => {
+      if (e.target.closest("[data-del]")) return;
+      switchFile(name);
+    });
+    chipRow.appendChild(chip);
+  });
+  const addChip = document.createElement("div");
+  addChip.className = "chip add";
+  addChip.textContent = "+ Add File";
+  addChip.addEventListener("click", () => {
+    const name = prompt("File ka naam do (e.g. about.html, style.css):");
+    if (!name) return;
+    if (files[name]) { switchFile(name); return; }
+    files[name] = { content: "", encoding: "utf-8" };
+    switchFile(name);
+  });
+  chipRow.appendChild(addChip);
+
+  chipRow.querySelectorAll("[data-del]").forEach(x => {
+    x.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const name = x.getAttribute("data-del");
+      delete files[name];
+      if (activeFile === name) activeFile = "index.html";
+      renderChips(); loadActiveIntoTextarea();
+    });
+  });
+}
+function switchFile(name){ activeFile = name; renderChips(); loadActiveIntoTextarea(); }
+function loadActiveIntoTextarea(){
+  const f = files[activeFile];
+  siteCode.value = f && f.encoding === "utf-8" ? f.content : (f ? "[Binary file — preview nahi hoga, upload ke waqt safe hai]" : "");
+  siteCode.disabled = !!(f && f.encoding !== "utf-8");
+}
+siteCode.addEventListener("input", () => { if (files[activeFile] && files[activeFile].encoding === "utf-8") files[activeFile].content = siteCode.value; });
+
+renderChips(); loadActiveIntoTextarea();
+
+/* ================= FILE UPLOAD / DRAG&DROP ================= */
+const fileDrop = document.getElementById("fileDrop");
+const fileInput = document.getElementById("fileInput");
+fileDrop.addEventListener("click", () => fileInput.click());
+fileDrop.addEventListener("dragover", e => { e.preventDefault(); fileDrop.classList.add("drag"); });
+fileDrop.addEventListener("dragleave", () => fileDrop.classList.remove("drag"));
+fileDrop.addEventListener("drop", e => { e.preventDefault(); fileDrop.classList.remove("drag"); handleFiles(e.dataTransfer.files); });
+fileInput.addEventListener("change", e => handleFiles(e.target.files));
+
+function handleFiles(fileList) {
+  Array.from(fileList).forEach(file => {
+    const isText = /\.(html|htm|css|js|md|json|txt|svg)$/i.test(file.name);
+    const reader = new FileReader();
+    reader.onload = ev => {
+      if (isText) files[file.name] = { content: ev.target.result, encoding: "utf-8" };
+      else files[file.name] = { content: ev.target.result.split(",")[1], encoding: "base64" };
+      log("📄 Added: " + file.name, "ok");
+      renderChips();
+    };
+    if (isText) reader.readAsText(file); else reader.readAsDataURL(file);
+  });
+}
+
+/* ================= PREVIEW ================= */
+document.getElementById("previewBtn").addEventListener("click", () => {
+  const frame = document.getElementById("previewFrame");
+  const showing = frame.style.display === "block";
+  if (showing) { frame.style.display = "none"; return; }
+  const content = (files["index.html"] && files["index.html"].content) || "";
+  frame.srcdoc = content;
+  frame.style.display = "block";
+});
+
+/* ================= CLEAR CODE ================= */
+document.getElementById("clearCodeBtn").addEventListener("click", () => {
+  if (!files[activeFile] || !files[activeFile].content) { showToast("Code pehle se khaali hai.", "info"); return; }
+  if (!confirm("'" + activeFile + "' ka code clear karna hai?")) return;
+  files[activeFile].content = "";
+  siteCode.value = "";
+  const frame = document.getElementById("previewFrame");
+  if (frame) frame.style.display = "none";
+  showToast("Code clear ho gaya.", "ok");
+});
+
+/* ================= VISIBILITY TOGGLE ================= */
+const repoPrivateToggle = document.getElementById("repoPrivateToggle");
+const visibilityDesc = document.getElementById("visibilityDesc");
+repoPrivateToggle.addEventListener("change", () => {
+  visibilityDesc.textContent = repoPrivateToggle.checked ? "Private — sirf tum dekh sakte ho" : "Public — sabko dikhegi";
+});
+
+/* ================= LOAD EXISTING CODE ================= */
+document.getElementById("loadBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const repoName = document.getElementById("repoName").value.trim();
+  if (!token) { log("❌ Token daalo pehle (Settings tab).", "err"); return; }
+  if (!repoName) { log("❌ Repo name daalo.", "err"); return; }
+  clearLog();
+  const me = await gh("/user", token);
+  if (!me.ok) { log("❌ Token galat hai.", "err"); return; }
+  const file = await gh("/repos/" + me.data.login + "/" + repoName + "/contents/index.html", token);
+  if (!file.ok) { log("⚠️ index.html nahi mila is repo me.", "info"); return; }
+  files["index.html"] = { content: b64DecodeUnicode(file.data.content.replace(/\n/g, "")), encoding: "utf-8" };
+  switchFile("index.html");
+  log("✅ Existing code load ho gaya.", "ok");
+});
+
+/* ================= DEPLOY ================= */
+const deployBtn = document.getElementById("deployBtn");
+const statusCard = document.getElementById("statusCard");
+const publishToggle = document.getElementById("publishToggle");
+const pubBadge = document.getElementById("pubBadge");
+
+deployBtn.addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const repoName = document.getElementById("repoName").value.trim();
+  const customDomain = document.getElementById("customDomain").value.trim();
+  const autoReadme = document.getElementById("autoReadme").checked;
+  const addCounter = document.getElementById("addCounter").checked;
+
+  if (!token) { log("❌ Token daalo (Settings tab me).", "err"); goToTab("settings"); return; }
+  if (!repoName) { log("❌ Repo name daalo.", "err"); return; }
+
+  deployBtn.disabled = true; deployBtn.textContent = "⏳ Kaam ho raha hai...";
+  clearLog(); statusCard.classList.remove("show");
+  progressReset(); stepperShow(); stepperReset(); stepperSet("account", "active");
+
+  try {
+    log("🔍 Account check ho raha hai...");
+    const me = await gh("/user", token);
+    if (!me.ok) { log("❌ Token galat/expired hai.", "err"); stepperSet("account","err"); showToast("Token galat ya expired hai.", "err"); return resetBtn(); }
+    const username = me.data.login;
+    log("✅ Logged in as " + username, "ok");
+    stepperSet("account", "done"); stepperSet("repo", "active");
+
+    const wantPrivate = repoPrivateToggle.checked;
+    log("📦 Repo bana rahe hain: " + repoName + " (" + (wantPrivate ? "Private" : "Public") + ")");
+    const createRepo = await gh("/user/repos", token, { method: "POST", body: { name: repoName, private: wantPrivate, auto_init: true } });
+    if (!createRepo.ok && createRepo.status !== 422) { log("❌ Repo fail: " + JSON.stringify(createRepo.data), "err"); stepperSet("repo","err"); showToast("Repo create fail ho gaya.", "err"); return resetBtn(); }
+    if (createRepo.status === 422) {
+      log("⚠️ Repo pehle se hai, update kar rahe hain.", "ok");
+      await gh("/repos/" + username + "/" + repoName, token, { method: "PATCH", body: { private: wantPrivate } });
+    } else log("✅ Repo ban gaya.", "ok");
+    stepperSet("repo", "done"); stepperSet("files", "active");
+    await new Promise(r => setTimeout(r, 1500));
+
+    if (addCounter && files["index.html"] && !files["index.html"].content.includes("visitor-badge")) {
+      const badge = '\n<!--visitor-badge--><p style="text-align:center"><img src="https://visitor-badge.laobi.icu/badge?page_id='+username+'.'+repoName+'" alt="visitors"></p>\n';
+      const c = files["index.html"].content;
+      files["index.html"].content = c.includes("</body>") ? c.replace("</body>", badge + "</body>") : c + badge;
+      if (activeFile === "index.html") siteCode.value = files["index.html"].content;
+      log("📊 Visitor counter add kiya.", "info");
+    }
+
+    if (customDomain) { files["CNAME"] = { content: customDomain, encoding: "utf-8" }; log("🌍 CNAME file ready: " + customDomain, "info"); }
+    if (autoReadme && !files["README.md"]) {
+      files["README.md"] = { content: "# " + repoName + "\n\nAuto-deployed website via SANHUB DEPLOY.\n", encoding: "utf-8" };
+    }
+
+    log("📝 Files upload ho rahe hain (" + Object.keys(files).length + ")...");
+    for (const name of Object.keys(files)) {
+      const f = files[name];
+      const existing = await gh("/repos/" + username + "/" + repoName + "/contents/" + encodeURIComponent(name), token);
+      const sha = (existing.ok && existing.data && existing.data.sha) ? existing.data.sha : undefined;
+      const content = f.encoding === "utf-8" ? b64EncodeUnicode(f.content) : f.content;
+      const put = await gh("/repos/" + username + "/" + repoName + "/contents/" + encodeURIComponent(name), token, {
+        method: "PUT", body: { message: "Deploy via app", content, branch: "main", sha }
+      });
+      if (!put.ok) {
+        log("❌ " + name + " fail: " + JSON.stringify(put.data), "err");
+        if (put.status === 404) log("👉 Fine-grained token lag raha hai. 'Tokens (classic)' se banao.", "info");
+      } else log("✅ " + name + " uploaded.", "ok");
+    }
+    stepperSet("files", "done"); stepperSet("pages", "active");
+
+    log("🌐 GitHub Pages enable ho raha hai...");
+    let pagesRes = await gh("/repos/" + username + "/" + repoName + "/pages", token, { method: "POST", body: { source: { branch: "main", path: "/" } } });
+    if (customDomain) {
+      const cnameRes = await gh("/repos/" + username + "/" + repoName + "/pages", token, { method: "PUT", body: { cname: customDomain } });
+      log(cnameRes.ok ? "✅ Custom domain set ho gaya." : "⚠️ Domain set nahi hua: " + JSON.stringify(cnameRes.data), cnameRes.ok ? "ok" : "info");
+    }
+    log((pagesRes.ok || pagesRes.status === 409) ? "✅ Pages ready." : "⚠️ Pages: " + JSON.stringify(pagesRes.data), "info");
+
+    liveState.username = username; liveState.repoName = repoName;
+    const liveUrl = customDomain ? "https://" + customDomain + "/" : "https://" + username.toLowerCase() + ".github.io/" + repoName + "/";
+    document.getElementById("finalUrl").textContent = liveUrl;
+    document.getElementById("openBtn").href = liveUrl;
+    document.getElementById("apkWebUrl").value = liveUrl;
+    document.getElementById("apkAppName").value = repoName;
+    generateWebsiteQR(liveUrl);
+    publishToggle.checked = true; setPubBadge(true); publishToggle.disabled = false;
+    setVisButtons(wantPrivate);
+    statusCard.classList.add("show");
+    stepperSet("pages", "done"); stepperSet("live", "done");
+    log("🎉 Deploy complete: " + liveUrl, "ok");
+    addHistory("Deployed", repoName);
+    showToast("Website deploy ho gayi! 🎉", "ok");
+    fireConfetti();
+    pollBuildStatus(username, repoName, token);
+
+  } catch (err) { log("❌ Error: " + err.message, "err"); showToast("Kuch error aa gaya: " + err.message, "err"); }
+  resetBtn();
+});
+function resetBtn(){ deployBtn.disabled = false; deployBtn.textContent = "⚡ Deploy / Update Website"; }
+
+/* Shortcut from Website Ready card to APK Builder tab */
+document.getElementById("convertToApkShortcut").addEventListener("click", () => {
+  const url = document.getElementById("finalUrl").textContent.trim();
+  const rName = document.getElementById("repoName").value.trim() || "My App";
+  if (url) document.getElementById("apkWebUrl").value = url;
+  document.getElementById("apkAppName").value = rName;
+  document.getElementById("apkPkgId").value = "in.sanhub." + rName.toLowerCase().replace(/[^a-z0-9]/g, "") || "app";
+  setApkMode("url");
+  goToTab("apk");
+});
+
+/* ================= BUILD STATUS POLL ================= */
+async function pollBuildStatus(username, repoName, token) {
+  const dot = document.getElementById("buildSignal");
+  const txt = document.getElementById("buildStatusText");
+  let tries = 0;
+  function setBuild(color, text){ dot.className = "signal-dot " + color; txt.textContent = text; }
+  setBuild("yellow", "⏳ Build status check ho raha hai...");
+  const iv = setInterval(async () => {
+    tries++;
+    const res = await gh("/repos/" + username + "/" + repoName + "/pages/builds/latest", token);
+    if (res.ok && res.data && res.data.status) {
+      const s = res.data.status;
+      if (s === "built") { setBuild("green", "✅ Live! Build successful."); clearInterval(iv); }
+      else if (s === "errored") { setBuild("red", "❌ Build fail hui — code check karo."); clearInterval(iv); }
+      else setBuild("yellow", "⏳ Status: " + s + "...");
+    }
+    if (tries > 18) { setBuild("yellow", "ℹ️ Thoda aur time lag sakta hai, link thodi der me check karo."); clearInterval(iv); }
+  }, 5000);
+}
+
+/* ================= PUBLISH TOGGLE ================= */
+function setPubBadge(on){ pubBadge.textContent = on ? "ON" : "OFF"; pubBadge.className = "pub-badge " + (on ? "on" : "off"); }
+publishToggle.addEventListener("change", async () => {
+  const token = tokenInput.value.trim();
+  if (!liveState.username) return;
+  publishToggle.disabled = true;
+  const on = publishToggle.checked;
+  try {
+    if (on) {
+      const res = await gh("/repos/" + liveState.username + "/" + liveState.repoName + "/pages", token, { method: "POST", body: { source: { branch: "main", path: "/" } } });
+      if (res.ok || res.status === 409) { log("✅ Website publish ho gayi.", "ok"); setPubBadge(true); addHistory("Published", liveState.repoName); showToast("Website publish ho gayi.", "ok"); }
+      else { log("❌ Publish fail: " + JSON.stringify(res.data), "err"); publishToggle.checked = false; showToast("Publish nahi ho paaya.", "err"); }
+    } else {
+      const res = await gh("/repos/" + liveState.username + "/" + liveState.repoName + "/pages", token, { method: "DELETE" });
+      if (res.ok || res.status === 404) { log("✅ Website offline kar di.", "ok"); setPubBadge(false); addHistory("Unpublished", liveState.repoName); showToast("Website offline kar di gayi.", "ok"); }
+      else { log("❌ Fail: " + JSON.stringify(res.data), "err"); publishToggle.checked = true; showToast("Kuch fail ho gaya.", "err"); }
+    }
+  } catch(err){ log("❌ Error: " + err.message, "err"); }
+  publishToggle.disabled = false;
+});
+
+/* ================= PUBLIC / PRIVATE VISIBILITY BUTTONS ================= */
+const setPublicBtn = document.getElementById("setPublicBtn");
+const setPrivateBtn = document.getElementById("setPrivateBtn");
+function setVisButtons(isPrivate){
+  setPublicBtn.classList.toggle("active", !isPrivate);
+  setPrivateBtn.classList.toggle("active", isPrivate);
+}
+async function changeVisibility(makePrivate){
+  const token = tokenInput.value.trim();
+  if (!liveState.username) return;
+  setPublicBtn.disabled = true; setPrivateBtn.disabled = true;
+  const res = await gh("/repos/" + liveState.username + "/" + liveState.repoName, token, { method: "PATCH", body: { private: makePrivate } });
+  if (res.ok) {
+    setVisButtons(makePrivate);
+    log("✅ Visibility set to " + (makePrivate ? "Private" : "Public") + ".", "ok");
+    showToast("Website ab " + (makePrivate ? "Private" : "Public") + " hai.", "ok");
+  } else { log("❌ Visibility change fail: " + JSON.stringify(res.data), "err"); showToast("Visibility change fail ho gaya.", "err"); }
+  setPublicBtn.disabled = false; setPrivateBtn.disabled = false;
+}
+setPublicBtn.addEventListener("click", () => changeVisibility(false));
+setPrivateBtn.addEventListener("click", () => changeVisibility(true));
+
+/* ================= APK BUILDER STUDIO LOGIC (MODERN PILL UI) ================= */
+let apkSourceMode = "url";
+let apkIconBase64 = "";
+let apkZipBase64 = "";
+let apkZipName = "";
+let lastApkBuilderRepo = "";
+let lastApkOwner = "";
+
+const apkModeUrlBtn = document.getElementById("apkModeUrlBtn");
+const apkModeHtmlBtn = document.getElementById("apkModeHtmlBtn");
+const apkModeZipBtn = document.getElementById("apkModeZipBtn");
+
+function setApkMode(mode) {
+  apkSourceMode = mode;
+  apkModeUrlBtn.classList.toggle("active", mode === "url");
+  apkModeHtmlBtn.classList.toggle("active", mode === "html");
+  apkModeZipBtn.classList.toggle("active", mode === "zip");
+  document.getElementById("apkUrlGroup").style.display = mode === "url" ? "block" : "none";
+  document.getElementById("apkHtmlGroup").style.display = mode === "html" ? "block" : "none";
+  document.getElementById("apkZipGroup").style.display = mode === "zip" ? "block" : "none";
+  updateApkWizardProgress();
+  updateApkPreview();
+}
+apkModeUrlBtn.addEventListener("click", () => setApkMode("url"));
+apkModeHtmlBtn.addEventListener("click", () => setApkMode("html"));
+apkModeZipBtn.addEventListener("click", () => setApkMode("zip"));
+
+/* Platform chips */
+document.querySelectorAll("#apkPlatformChips .apk-plat-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#apkPlatformChips .apk-plat-chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    const sample = chip.getAttribute("data-sample");
+    if (sample) {
+      document.getElementById("apkWebUrl").value = sample;
+      updateApkWizardProgress();
+      updateApkPreview();
+    }
+  });
+});
+
+/* Dynamic 0% -> 100% progress calculation */
+function updateApkWizardProgress() {
+  let pct = 0;
+  const hasSource = (apkSourceMode === "url" && document.getElementById("apkWebUrl").value.trim().length > 4) ||
+                    (apkSourceMode === "html") ||
+                    (apkSourceMode === "zip" && apkZipBase64);
+  if (hasSource) pct += 20;
+  if (document.getElementById("apkAppName").value.trim().length > 1) pct += 15;
+  if (document.getElementById("apkUserEmail").value.trim().includes("@")) pct += 15;
+  document.getElementById("apkWizardPct").textContent = pct + "%";
+  document.getElementById("apkWizardFill").style.width = pct + "%";
+}
+
+["apkWebUrl", "apkAppName", "apkUserEmail", "apkCustomHtmlCode"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", () => { updateApkWizardProgress(); updateApkPreview(); });
+});
+
+/* Step navigation */
+document.getElementById("apkStep1NextBtn").addEventListener("click", () => {
+  const name = document.getElementById("apkAppName").value.trim();
+  if (!name) { showToast("Pehle App name daalo.", "err"); return; }
+  document.getElementById("apkPkgId").value = "in.sanzone." + (name.toLowerCase().replace(/[^a-z0-9]/g, "") || "app");
+  document.getElementById("apkWizardStep1").classList.remove("active");
+  document.getElementById("apkWizardStep2").classList.add("active");
+  document.getElementById("apkWizardPct2").textContent = "75%";
+  document.getElementById("apkWizardFill2").style.width = "75%";
+});
+
+document.getElementById("apkStep1BackBtn").addEventListener("click", () => goToTab("home"));
+document.getElementById("apkStep2BackBtn").addEventListener("click", () => {
+  document.getElementById("apkWizardStep2").classList.remove("active");
+  document.getElementById("apkWizardStep1").classList.add("active");
+});
+
+/* Fullscreen Live Preview Modal */
+const apkPreviewModal = document.getElementById("apkPreviewModal");
+document.getElementById("openFullPreviewBanner").addEventListener("click", () => {
+  updateApkPreview();
+  apkPreviewModal.classList.add("open");
+});
+document.getElementById("closeFullPreviewModal").addEventListener("click", () => {
+  apkPreviewModal.classList.remove("open");
+});
+apkPreviewModal.addEventListener("click", e => {
+  if (e.target === apkPreviewModal) apkPreviewModal.classList.remove("open");
+});
+
+function updateApkPreview() {
+  const name = document.getElementById("apkAppName").value.trim() || "SANZONE Store";
+  const color = document.getElementById("apkThemeColor").value;
+  const showBar = document.getElementById("apkShowBar").value === "yes";
+
+  document.getElementById("apkPrevTitle").textContent = name;
+  document.getElementById("apkPrevSplashName").textContent = name;
+  document.getElementById("apkPrevStatus").style.background = color;
+  document.getElementById("apkPrevBar").style.background = color;
+  document.getElementById("apkPrevBar").style.display = showBar ? "flex" : "none";
+
+  const iframe = document.getElementById("apkPrevIframe");
+  if (apkSourceMode === "url") {
+    const url = document.getElementById("apkWebUrl").value.trim();
+    iframe.removeAttribute("srcdoc");
+    if (url && iframe.src !== url) iframe.src = url;
+  } else {
+    iframe.removeAttribute("src");
+    const customHtml = document.getElementById("apkCustomHtmlCode").value.trim();
+    iframe.srcdoc = customHtml || (files["index.html"] && files["index.html"].content) || DEFAULT_HTML;
+  }
+}
+
+["apkThemeColor", "apkShowBar"].forEach(id => {
+  document.getElementById(id).addEventListener("change", updateApkPreview);
+});
+
+document.getElementById("apkIconInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    apkIconBase64 = ev.target.result;
+    document.getElementById("apkPrevIconSm").src = apkIconBase64;
+    document.getElementById("apkPrevIconLg").src = apkIconBase64;
+    showToast("App icon set ho gaya.", "ok");
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("apkZipFileInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  apkZipName = file.name;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    apkZipBase64 = ev.target.result.split(",")[1];
+    updateApkWizardProgress();
+    showToast("File attach ho gayi: " + file.name, "ok");
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("apkTestSplashBtn").addEventListener("click", () => {
+  const sp = document.getElementById("apkPrevSplash");
+  sp.style.display = "flex";
+  setTimeout(() => { sp.style.display = "none"; }, 1600);
+});
+
+const APK_WORKFLOW_YAML = `name: Build WebView APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'App Name'
+        required: true
+        default: 'SANZONE Store'
+      package_id:
+        description: 'Package ID'
+        required: true
+        default: 'in.sanzone.store'
+      source_mode:
+        description: 'url, html, or zip'
+        required: true
+        default: 'url'
+      app_url:
+        description: 'Target Website URL'
+        required: false
+        default: 'https://sanzonenfotech.netlify.app'
+      theme_color:
+        description: 'Status Bar Color'
+        required: true
+        default: '#10b981'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Cordova Android APK
+        run: |
+          npm install -g cordova
+          cordova create app "\${{ github.event.inputs.package_id }}" "\${{ github.event.inputs.app_name }}"
+          if [ "\${{ github.event.inputs.source_mode }}" = "zip" ] && [ -f "app_bundle.zip" ]; then
+            unzip -o app_bundle.zip -d app/www/
+          elif [ "\${{ github.event.inputs.source_mode }}" = "html" ] && [ -f "app_bundle.html" ]; then
+            cp app_bundle.html app/www/index.html
+          else
+            sed -i 's|<content src="index.html" />|<content src="\${{ github.event.inputs.app_url }}" />|g' app/config.xml
+          fi
+          cd app
+          sed -i '/<\/widget>/i <allow-navigation href="*" /><preference name="StatusBarBackgroundColor" value="\${{ github.event.inputs.theme_color }}" />' config.xml
+          if [ -f "../app_icon.png" ]; then
+            cp ../app_icon.png icon.png
+            sed -i '/<\/widget>/i <icon src="icon.png" />' config.xml
+          fi
+          cordova platform add android
+          cordova build android
+
+      - name: Rename APK for Direct Download
+        run: |
+          SAFE_NAME=$(echo "\${{ github.event.inputs.app_name }}" | tr -cd '[:alnum:]_-')
+          [ -z "$SAFE_NAME" ] && SAFE_NAME="app"
+          cp app/platforms/android/app/build/outputs/apk/debug/app-debug.apk "${SAFE_NAME}.apk"
+          echo "APK_FILE=${SAFE_NAME}.apk" >> $GITHUB_ENV
+
+      - name: Upload Generated APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: \${{ env.APK_FILE }}
+          path: \${{ env.APK_FILE }}
+
+      - name: Publish Direct .APK Download Link (GitHub Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-\${{ github.run_number }}
+          name: \${{ github.event.inputs.app_name }} (Build #\${{ github.run_number }})
+          files: \${{ env.APK_FILE }}
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+`;
+
+async function uploadRepoFile(owner, repo, path, base64Content, token, msg) {
+  const existing = await gh("/repos/" + owner + "/" + repo + "/contents/" + path, token);
+  const sha = (existing.ok && existing.data && existing.data.sha) ? existing.data.sha : undefined;
+  return await gh("/repos/" + owner + "/" + repo + "/contents/" + path, token, {
+    method: "PUT",
+    body: { message: msg || "Update APK Builder", content: base64Content, branch: "main", sha }
+  });
+}
+
+document.getElementById("buildApkNowBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const builderRepo = document.getElementById("apkBuilderRepo").value.trim() || "sanhub-apk-builder";
+  const appName = document.getElementById("apkAppName").value.trim() || "SANZONE Store";
+  const pkgId = document.getElementById("apkPkgId").value.trim() || "in.sanzone.store";
+  const appUrl = document.getElementById("apkWebUrl").value.trim();
+  const themeColor = document.getElementById("apkThemeColor").value;
+
+  if (!token) { showToast("Pehle Settings tab me GitHub Token daalo.", "err"); goToTab("settings"); return; }
+  if (apkSourceMode === "url" && !appUrl) { showToast("Website URL daalo.", "err"); return; }
+
+  const btn = document.getElementById("buildApkNowBtn");
+  btn.disabled = true; btn.textContent = "⏳ Building APK...";
+  clearApkLog();
+  document.getElementById("apkResultBox").classList.remove("show");
+  document.getElementById("apkWizardPct2").textContent = "85%";
+  document.getElementById("apkWizardFill2").style.width = "85%";
+
+  try {
+    apkLog("🔍 GitHub account verify ho raha hai...");
+    const me = await gh("/user", token);
+    if (!me.ok) { apkLog("❌ Token galat hai.", "err"); showToast("Token galat hai.", "err"); return resetApkBtn(); }
+    const owner = me.data.login;
+    lastApkOwner = owner;
+    lastApkBuilderRepo = builderRepo;
+    apkLog("✅ Connected: " + owner, "ok");
+
+    apkLog("📦 APK Builder repo check/create ho raha hai: " + builderRepo);
+    const repoRes = await gh("/user/repos", token, {
+      method: "POST",
+      body: { name: builderRepo, private: false, auto_init: true, description: "Automated Android APK Compiler by SANHUB DEPLOY" }
+    });
+    if (!repoRes.ok && repoRes.status !== 422) {
+      apkLog("❌ Repo error: " + JSON.stringify(repoRes.data), "err");
+      return resetApkBtn();
+    }
+    if (repoRes.status !== 422) await new Promise(r => setTimeout(r, 1500));
+
+    apkLog("⚙️ GitHub Actions APK compiler workflow upload ho raha hai...");
+    const wfUp = await uploadRepoFile(owner, builderRepo, ".github/workflows/build-apk.yml", b64EncodeUnicode(APK_WORKFLOW_YAML), token, "Add APK build workflow");
+    if (!wfUp.ok) {
+      apkLog("❌ Workflow upload fail (Token me 'workflow' scope zaroori hai): " + JSON.stringify(wfUp.data), "err");
+      showToast("Token me 'workflow' permission tick karein!", "err");
+      return resetApkBtn();
+    }
+    apkLog("✅ Workflow ready.", "ok");
+
+    if (apkSourceMode === "html") {
+      const customHtml = document.getElementById("apkCustomHtmlCode").value.trim();
+      const htmlSrc = customHtml || (files["index.html"] && files["index.html"].content) || DEFAULT_HTML;
+      apkLog("📄 Offline HTML bundle upload ho raha hai...");
+      await uploadRepoFile(owner, builderRepo, "app_bundle.html", b64EncodeUnicode(htmlSrc), token, "Update offline HTML bundle");
+    } else if (apkSourceMode === "zip" && apkZipBase64) {
+      apkLog("🗜️ ZIP bundle upload ho raha hai...");
+      const targetName = apkZipName.endsWith(".zip") ? "app_bundle.zip" : "app_bundle.html";
+      await uploadRepoFile(owner, builderRepo, targetName, apkZipBase64, token, "Update ZIP/HTML bundle");
+    }
+
+    if (apkIconBase64 && apkIconBase64.includes(",")) {
+      apkLog("🖼️ Custom App Icon upload ho raha hai...");
+      await uploadRepoFile(owner, builderRepo, "app_icon.png", apkIconBase64.split(",")[1], token, "Update app icon");
+    }
+
+    await new Promise(r => setTimeout(r, 1200));
+    apkLog("🚀 Cloud Android APK compilation trigger ho raha hai...");
+    const dispatchRes = await gh("/repos/" + owner + "/" + builderRepo + "/actions/workflows/build-apk.yml/dispatches", token, {
+      method: "POST",
+      body: {
+        ref: "main",
+        inputs: {
+          app_name: appName,
+          package_id: pkgId,
+          source_mode: apkSourceMode === "zip" && !apkZipName.endsWith(".zip") ? "html" : apkSourceMode,
+          app_url: appUrl || "https://sanzonenfotech.netlify.app",
+          theme_color: themeColor
+        }
+      }
+    });
+
+    if (dispatchRes.ok || dispatchRes.status === 204) {
+      document.getElementById("apkWizardPct2").textContent = "90%";
+      document.getElementById("apkWizardFill2").style.width = "90%";
+      apkLog("🎉 APK Build cloud par start ho gaya! Auto-check chalu hai...", "ok");
+      const actionsUrl = "https://github.com/" + owner + "/" + builderRepo + "/actions";
+      document.getElementById("apkActionsLink").href = actionsUrl;
+      document.getElementById("apkDirectDownloadArea").style.display = "none";
+      document.getElementById("apkResultHeading").textContent = "⏳ APK Compile Ho Raha Hai (Auto-Checking...)";
+      document.getElementById("apkResultDesc").innerHTML = "2–3 minute mein yahan seedha <b>.apk</b> download button aa jayega.";
+      document.getElementById("apkResultBox").classList.add("show");
+      addHistory("APK Build", appName);
+      showToast("APK compile ho raha hai — ready hote hi download button aayega! 🚀", "ok");
+      startApkAutoPoll(owner, builderRepo, token);
+    } else {
+      apkLog("❌ Build trigger fail (" + dispatchRes.status + "): " + JSON.stringify(dispatchRes.data), "err");
+      showToast("Build trigger fail hua.", "err");
+    }
+  } catch (e) {
+    apkLog("❌ Error: " + e.message, "err");
+  }
+  resetApkBtn();
+});
+
+function resetApkBtn() {
+  const btn = document.getElementById("buildApkNowBtn");
+  btn.disabled = false;
+  btn.textContent = "🚀 Build APK";
+}
+
+let apkPollTimer = null;
+async function checkApkBuildAndFetchDirectLink(owner, repo, token) {
+  const statusEl = document.getElementById("apkRunStatusText");
+  const runs = await gh("/repos/" + owner + "/" + repo + "/actions/runs?per_page=1", token);
+  if (!runs.ok || !runs.data || !runs.data.workflow_runs || runs.data.workflow_runs.length === 0) {
+    statusEl.textContent = "⏳ Build queue mein lag raha hai...";
+    return false;
+  }
+  const r = runs.data.workflow_runs[0];
+  if (r.status !== "completed") {
+    statusEl.textContent = "⏳ Status: " + r.status + " (Android APK compile ho raha hai...)";
+    return false;
+  }
+  if (r.conclusion !== "success") {
+    document.getElementById("apkResultHeading").innerHTML = '<span style="color:var(--red);">❌ Build Fail Ho Gaya (' + r.conclusion + ')</span>';
+    statusEl.textContent = "GitHub Actions Log button par click karke error dekhein.";
+    return true;
+  }
+
+  const rel = await gh("/repos/" + owner + "/" + repo + "/releases/latest", token);
+  let directApkUrl = "";
+  let apkFileName = "app.apk";
+  if (rel.ok && rel.data && Array.isArray(rel.data.assets)) {
+    const apkAsset = rel.data.assets.find(a => a.name && a.name.endsWith(".apk"));
+    if (apkAsset) {
+      directApkUrl = apkAsset.browser_download_url;
+      apkFileName = apkAsset.name;
+    }
+  }
+
+  document.getElementById("apkWizardPct2").textContent = "100%";
+  document.getElementById("apkWizardFill2").style.width = "100%";
+  document.getElementById("apkResultHeading").textContent = "🎉 APK Ready Hai! Direct Download Karein";
+  document.getElementById("apkResultDesc").innerHTML = "File: <b>" + apkFileName + "</b> — Phone par click karke seedha install karein.";
+  statusEl.innerHTML = '<span style="color:#10b981;font-weight:700;">✅ Compile Complete! Direct .APK link active hai.</span>';
+
+  if (directApkUrl) {
+    const dlBtn = document.getElementById("apkDirectDownloadBtn");
+    dlBtn.href = directApkUrl;
+    dlBtn.setAttribute("download", apkFileName);
+    dlBtn.textContent = "⬇️ Direct Download " + apkFileName;
+    document.getElementById("apkDirectDownloadArea").style.display = "block";
+    apkLog("✅ Direct APK Ready: " + directApkUrl, "ok");
+    showToast("APK tayyar hai! Direct Download button dabao 🎉", "ok");
+    fireConfetti();
+  } else {
+    statusEl.innerHTML = '<span style="color:#10b981;">✅ Build complete! GitHub Actions se download karein.</span>';
+  }
+  return true;
+}
+
+function startApkAutoPoll(owner, repo, token) {
+  if (apkPollTimer) clearInterval(apkPollTimer);
+  let tries = 0;
+  apkPollTimer = setInterval(async () => {
+    tries++;
+    const done = await checkApkBuildAndFetchDirectLink(owner, repo, token);
+    if (done || tries > 36) {
+      clearInterval(apkPollTimer);
+      apkPollTimer = null;
+    }
+  }, 10000);
+}
+
+document.getElementById("checkApkRunBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  if (!token || !lastApkOwner || !lastApkBuilderRepo) return;
+  document.getElementById("apkRunStatusText").textContent = "⏳ Checking latest build...";
+  await checkApkBuildAndFetchDirectLink(lastApkOwner, lastApkBuilderRepo, token);
+});
+
+updateApkWizardProgress();
+
+/* ================= COPY ================= */
+document.addEventListener("click", e => {
+  const byId = e.target.closest("[data-copy]");
+  if (byId) { const el = document.getElementById(byId.getAttribute("data-copy")); if (el) copyText(el.textContent.trim(), byId); }
+});
+function copyText(text, btn) {
+  const original = btn.textContent;
+  const flash = () => { btn.textContent = "Copied!"; setTimeout(() => btn.textContent = original, 1200); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(flash).catch(fallback);
+  else fallback();
+  function fallback(){ const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); flash();}catch(e){} document.body.removeChild(ta); }
+}
+
+/* ================= WEBSITE QR + TOKEN GENERATOR ================= */
+const qrOutput = document.getElementById("qrOutput");
+const qrImage = document.getElementById("qrImage");
+const qrUrl = document.getElementById("qrUrl");
+const generateQrBtn = document.getElementById("generateQrBtn");
+const downloadQrBtn = document.getElementById("downloadQrBtn");
+
+function generateWebsiteQR(url){
+  if (!url) return;
+  const encoded = encodeURIComponent(url);
+  qrImage.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encoded;
+  qrUrl.textContent = url;
+  qrOutput.classList.add("show");
+}
+
+function generateQRFromCurrentWebsite(){
+  const url = (document.getElementById("finalUrl").textContent || "").trim();
+  if (!url || !/^https?:\/\//i.test(url)) {
+    log("⚠️ Pehle website deploy/ready karo, phir QR generate hoga.", "info");
+    return;
+  }
+  generateWebsiteQR(url);
+  log("🔳 Website QR code ready hai.", "ok");
+}
+
+generateQrBtn.addEventListener("click", generateQRFromCurrentWebsite);
+
+downloadQrBtn.addEventListener("click", async () => {
+  const src = qrImage.src;
+  if (!src) return;
+  try {
+    const res = await fetch(src);
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "website-qr-code.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  } catch(e) {
+    window.open(src, "_blank");
+  }
+});
+
+/* ================= SITES TAB ================= */
+document.getElementById("refreshSitesBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const list = document.getElementById("sitesList");
+  if (!token) { list.innerHTML = '<div class="empty-note"><span class="e-ic">🔑</span>Pehle Settings me token daalo.</div>'; return; }
+  list.innerHTML = '<div class="empty-note"><span class="e-ic">⏳</span>Load ho raha hai...</div>';
+  const me = await gh("/user", token);
+  if (!me.ok) { list.innerHTML = '<div class="empty-note"><span class="e-ic">❌</span>Token galat hai.</div>'; showToast("Token galat ya expired hai.", "err"); return; }
+  const repos = await gh("/user/repos?per_page=100&sort=updated", token);
+  if (!repos.ok || !Array.isArray(repos.data) || repos.data.length === 0) { list.innerHTML = '<div class="empty-note"><span class="e-ic">📁</span>Koi repo nahi mila.</div>'; return; }
+  list.innerHTML = "";
+  repos.data.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "site-card";
+    const liveUrl = "https://" + me.data.login.toLowerCase() + ".github.io/" + r.name + "/";
+    div.innerHTML =
+      '<div class="site-top">' +
+        '<div class="site-name-wrap"><b title="'+r.name+'">' + r.name + '</b></div>' +
+        '<div class="site-badges">' +
+          '<span class="signal"><span class="signal-dot ' + (r.has_pages ? "green" : "red") + '"></span>' + (r.has_pages ? "Live" : "Off") + '</span>' +
+          '<span class="badge-sm">' + (r.private ? "🔒 Private" : "🌍 Public") + '</span>' +
+        '</div>' +
+      '</div>' +
+      (r.has_pages ? '<div class="site-link-row"><code>' + liveUrl + '</code><button class="mini-btn copy-link" data-url="' + liveUrl + '">📋 Copy</button><button class="mini-btn qr-toggle" data-url="' + liveUrl + '">🔳 QR</button></div>' : '') +
+      '<div class="site-bottom">' +
+        '<div class="site-toggle-mini"><span>' + (r.has_pages ? "ON" : "OFF") + '</span><label class="switch sm"><input type="checkbox" class="site-pause" data-repo="' + r.name + '" ' + (r.has_pages ? "checked" : "") + '><span class="slider"></span></label></div>' +
+        '<div class="site-mini-actions">' +
+          '<button class="mini-btn make-apk-repo" data-repo="' + r.name + '" data-url="' + liveUrl + '">📱 APK</button>' +
+          '<button class="mini-btn use-repo" data-repo="' + r.name + '">📂 Use</button>' +
+          '<button class="mini-btn del-repo" data-repo="' + r.name + '" style="color:var(--red);border-color:rgba(218,54,51,.4);">🗑</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="site-qr-inline" id="qrInline-' + r.name.replace(/[^a-zA-Z0-9_-]/g,"") + '"><img alt="QR"></div>';
+    list.appendChild(div);
+  });
+
+  list.querySelectorAll(".make-apk-repo").forEach(b => b.addEventListener("click", () => {
+    const rName = b.getAttribute("data-repo");
+    const rUrl = b.getAttribute("data-url");
+    document.getElementById("apkWebUrl").value = rUrl;
+    document.getElementById("apkAppName").value = rName;
+    document.getElementById("apkPkgId").value = "in.sanhub." + (rName.toLowerCase().replace(/[^a-z0-9]/g, "") || "app");
+    setApkMode("url");
+    goToTab("apk");
+  }));
+
+  list.querySelectorAll(".use-repo").forEach(b => b.addEventListener("click", async () => {
+    const repoName = b.getAttribute("data-repo");
+    document.getElementById("repoName").value = repoName;
+    goToTab("home");
+    const file = await gh("/repos/" + me.data.login + "/" + repoName + "/contents/index.html", token);
+    if (file.ok) { files["index.html"] = { content: b64DecodeUnicode(file.data.content.replace(/\n/g,"")), encoding:"utf-8" }; switchFile("index.html"); log("✅ " + repoName + " ka code load ho gaya.", "ok"); }
+  }));
+  list.querySelectorAll(".del-repo").forEach(b => b.addEventListener("click", async () => {
+    const repoName = b.getAttribute("data-repo");
+    if (!confirm("Pakka '" + repoName + "' repo permanently delete karna hai? Ye undo nahi ho sakta.")) return;
+    const res = await gh("/repos/" + me.data.login + "/" + repoName, token, { method: "DELETE" });
+    if (res.ok || res.status === 204) { addHistory("Deleted", repoName); showToast("Repo delete ho gaya.", "ok"); document.getElementById("refreshSitesBtn").click(); }
+    else showToast("Delete nahi hua: " + JSON.stringify(res.data), "err");
+  }));
+  list.querySelectorAll(".copy-link").forEach(b => b.addEventListener("click", () => copyText(b.getAttribute("data-url"), b)));
+  list.querySelectorAll(".qr-toggle").forEach(b => b.addEventListener("click", () => {
+    const url = b.getAttribute("data-url");
+    const card = b.closest(".site-card");
+    const box = card.querySelector(".site-qr-inline");
+    const showing = box.classList.contains("show");
+    if (showing) { box.classList.remove("show"); return; }
+    box.querySelector("img").src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(url);
+    box.classList.add("show");
+  }));
+  list.querySelectorAll(".site-pause").forEach(cb => cb.addEventListener("change", async () => {
+    const repoName = cb.getAttribute("data-repo");
+    cb.disabled = true;
+    const on = cb.checked;
+    try {
+      let res;
+      if (on) res = await gh("/repos/" + me.data.login + "/" + repoName + "/pages", token, { method: "POST", body: { source: { branch: "main", path: "/" } } });
+      else res = await gh("/repos/" + me.data.login + "/" + repoName + "/pages", token, { method: "DELETE" });
+      if (res.ok || res.status === 409 || res.status === 404) {
+        addHistory(on ? "Published" : "Unpublished", repoName);
+        showToast(repoName + (on ? " publish ho gayi." : " offline kar di gayi."), "ok");
+        document.getElementById("refreshSitesBtn").click();
+      } else { cb.checked = !on; showToast("Kuch fail ho gaya.", "err"); }
+    } catch(e) { cb.checked = !on; showToast("Error: " + e.message, "err"); }
+    cb.disabled = false;
+  }));
+});
+
+/* ================= TEMPLATES ================= */
+const TEMPLATES = [
+  { icon:"💼", name:"Portfolio", desc:"About + Skills + Contact", html:'<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>Portfolio</title></head><body style="font-family:sans-serif;background:#0d1117;color:#fff;margin:0;padding:60px 20px;text-align:center;"><h1>Aapka Naam</h1><p style="color:#8b949e;">Web Developer</p><h2 style="margin-top:40px;">About Me</h2><p style="max-width:500px;margin:10px auto;color:#c9d1d9;">Yaha apne baare me likho.</p><h2 style="margin-top:40px;">Skills</h2><p>HTML • CSS • JavaScript • React</p><h2 style="margin-top:40px;">Contact</h2><p>email@example.com</p></body></html>' },
+  { icon:"🪪", name:"Business Card", desc:"Simple digital card", html:'<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>Business Card</title></head><body style="font-family:sans-serif;background:#0d1117;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;"><div style="background:#161b22;border:1px solid #30363d;border-radius:16px;padding:40px;text-align:center;max-width:320px;"><h1 style="margin-bottom:4px;">Aapka Naam</h1><p style="color:#8b949e;margin-bottom:16px;">Founder, Company</p><p>📞 +91 00000 00000</p><p>✉️ email@example.com</p></div></body></html>' },
+  { icon:"📄", name:"Resume", desc:"Experience + Education", html:'<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>Resume</title></head><body style="font-family:sans-serif;background:#f6f8fa;color:#24292f;margin:0;padding:40px;max-width:650px;margin:0 auto;"><h1>Aapka Naam</h1><p style="color:#57606a;">Job Title</p><h2 style="margin-top:30px;border-bottom:2px solid #238636;">Experience</h2><p><b>Company Name</b> — Role (2022–Present)</p><h2 style="margin-top:30px;border-bottom:2px solid #238636;">Education</h2><p>Degree, College Name</p><h2 style="margin-top:30px;border-bottom:2px solid #238636;">Skills</h2><p>Skill 1, Skill 2, Skill 3</p></body></html>' },
+  { icon:"⏳", name:"Coming Soon", desc:"Launch teaser page", html:'<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>Coming Soon</title></head><body style="font-family:sans-serif;background:#0d1117;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;"><div><h1 style="font-size:38px;">🚀 Kuch Bada Aa Raha Hai</h1><p style="color:#8b949e;margin-top:10px;">Website jald hi live hogi. Stay tuned!</p></div></body></html>' },
+  { icon:"⬜", name:"Blank", desc:"Khali starter page", html:DEFAULT_HTML }
+];
+const tplList = document.getElementById("tplList");
+TEMPLATES.forEach(t => {
+  const div = document.createElement("div");
+  div.className = "tpl-card";
+  div.innerHTML = '<div class="tpl-icon">'+t.icon+'</div><div class="tpl-body"><h3>'+t.name+'</h3><p>'+t.desc+'</p></div><button class="tpl-use">Use</button>';
+  div.querySelector(".tpl-use").addEventListener("click", () => {
+    files["index.html"] = { content: t.html, encoding: "utf-8" };
+    switchFile("index.html"); goToTab("home"); log("🎨 " + t.name + " template load ho gaya.", "ok");
+  });
+  tplList.appendChild(div);
+});
+
+/* ================= HISTORY ================= */
+function renderHistory() {
+  const list = document.getElementById("histList");
+  if (history_.length === 0) { list.innerHTML = '<div class="empty-note"><span class="e-ic">🕘</span>Abhi tak koi history nahi.</div>'; return; }
+  const icons = { Deployed:"⚡", Published:"🟢", Unpublished:"🔴", Deleted:"🗑", Updated:"🔄", "APK Build":"📱" };
+  list.innerHTML = history_.map(h =>
+    '<div class="hist-item"><div class="hist-ic">'+(icons[h.action]||"•")+'</div><div class="hist-body"><b>'+h.action+' — '+h.repo+'</b><span>'+h.time+'</span></div></div>'
+  ).join("");
+}
+document.getElementById("clearHistBtn").addEventListener("click", () => {
+  if (!confirm("Poori history clear karni hai?")) return;
+  history_ = []; localStorage.setItem("gh_deploy_history", "[]"); renderHistory();
+});
+renderHistory();
+
+/* ================= TEMPLATES TAB: UPDATE HTML FILE ================= */
+document.getElementById("updLoadBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const repoName = document.getElementById("repoName").value.trim();
+  const fname = document.getElementById("updFileName").value.trim() || "index.html";
+  const area = document.getElementById("updFileContent");
+  if (!token) { showToast("Pehle Settings me token daalo.", "err"); goToTab("settings"); return; }
+  if (!repoName) { showToast("Repo name daalo (Home tab).", "err"); goToTab("home"); return; }
+  area.value = "⏳ Load ho raha hai...";
+  const me = await gh("/user", token);
+  if (!me.ok) { area.value = ""; showToast("Token galat hai.", "err"); return; }
+  const file = await gh("/repos/" + me.data.login + "/" + repoName + "/contents/" + encodeURIComponent(fname), token);
+  if (!file.ok) { area.value = ""; showToast(fname + " nahi mili is repo me.", "err"); return; }
+  area.value = b64DecodeUnicode(file.data.content.replace(/\n/g, ""));
+  showToast(fname + " load ho gayi.", "ok");
+});
+
+document.getElementById("updPushBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const repoName = document.getElementById("repoName").value.trim();
+  const fname = document.getElementById("updFileName").value.trim() || "index.html";
+  const area = document.getElementById("updFileContent");
+  if (!token) { showToast("Pehle Settings me token daalo.", "err"); goToTab("settings"); return; }
+  if (!repoName) { showToast("Repo name daalo (Home tab).", "err"); goToTab("home"); return; }
+  if (!area.value.trim()) { showToast("Pehle kuch content daalo ya load karo.", "err"); return; }
+  const btn = document.getElementById("updPushBtn");
+  const original = btn.textContent; btn.disabled = true; btn.textContent = "⏳ Update ho raha hai...";
+  try {
+    const me = await gh("/user", token);
+    if (!me.ok) { showToast("Token galat hai.", "err"); return; }
+    const existing = await gh("/repos/" + me.data.login + "/" + repoName + "/contents/" + encodeURIComponent(fname), token);
+    const sha = (existing.ok && existing.data && existing.data.sha) ? existing.data.sha : undefined;
+    const content = b64EncodeUnicode(area.value);
+    const put = await gh("/repos/" + me.data.login + "/" + repoName + "/contents/" + encodeURIComponent(fname), token, {
+      method: "PUT", body: { message: "Update via SANHUB DEPLOY", content, branch: "main", sha }
+    });
+    if (put.ok) { showToast(fname + " update ho gayi! ✅", "ok"); addHistory("Updated", repoName); }
+    else showToast("Update fail: " + JSON.stringify(put.data), "err");
+  } catch(e) { showToast("Error: " + e.message, "err"); }
+  btn.disabled = false; btn.textContent = original;
+});
+
+/* ================= TEMPLATES TAB: QR GENERATOR ================= */
+document.getElementById("genQrBtn").addEventListener("click", () => {
+  const text = document.getElementById("genQrText").value.trim();
+  if (!text) { showToast("Pehle text ya link daalo.", "err"); return; }
+  const out = document.getElementById("genQrOutput");
+  document.getElementById("genQrImage").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(text);
+  document.getElementById("genQrTextOut").textContent = text;
+  out.classList.add("show");
+  showToast("QR code ready hai.", "ok");
+});
+document.getElementById("genQrDownloadBtn").addEventListener("click", async () => {
+  const src = document.getElementById("genQrImage").src;
+  if (!src) return;
+  try {
+    const res = await fetch(src);
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "qr-code.png";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  } catch(e) { window.open(src, "_blank"); }
+});
+
+/* ================= TEMPLATES TAB: NOTEPAD ================= */
+const notepadArea = document.getElementById("notepadArea");
+notepadArea.value = localStorage.getItem("sanhub_notepad") || "";
+notepadArea.addEventListener("input", () => localStorage.setItem("sanhub_notepad", notepadArea.value));
+document.getElementById("notepadCopyBtn").addEventListener("click", () => {
+  if (!notepadArea.value.trim()) { showToast("Notepad khaali hai.", "err"); return; }
+  copyText(notepadArea.value, document.getElementById("notepadCopyBtn"));
+});
+document.getElementById("notepadDownloadBtn").addEventListener("click", () => {
+  if (!notepadArea.value.trim()) { showToast("Notepad khaali hai.", "err"); return; }
+  const blob = new Blob([notepadArea.value], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "notes.txt";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+});
+document.getElementById("notepadClearBtn").addEventListener("click", () => {
+  if (!notepadArea.value.trim()) return;
+  if (!confirm("Notepad clear karna hai?")) return;
+  notepadArea.value = ""; localStorage.removeItem("sanhub_notepad");
+  showToast("Notepad clear ho gaya.", "ok");
+});
+
+/* ================= WEBSITE NOTES ================= */
+let siteNotes = [];
+try { siteNotes = JSON.parse(localStorage.getItem("sanhub_site_notes") || "[]"); } catch(e){ siteNotes = []; }
+function renderSiteNotes(){
+  const list = document.getElementById("siteNoteList");
+  if (siteNotes.length === 0) { list.innerHTML = '<div class="empty-note"><span class="e-ic">📝</span>Abhi koi note nahi hai.</div>'; return; }
+  list.innerHTML = siteNotes.map((n, i) =>
+    '<li class="note-item"><div class="n-num">'+(i+1)+'</div><div class="n-txt"></div><button class="n-del" data-i="'+i+'">✕</button></li>'
+  ).join("");
+  list.querySelectorAll(".n-txt").forEach((el, i) => el.textContent = siteNotes[i]);
+  list.querySelectorAll(".n-del").forEach(b => b.addEventListener("click", () => {
+    siteNotes.splice(parseInt(b.getAttribute("data-i"), 10), 1);
+    localStorage.setItem("sanhub_site_notes", JSON.stringify(siteNotes));
+    renderSiteNotes();
+  }));
+}
+document.getElementById("siteNoteAddBtn").addEventListener("click", () => {
+  const input = document.getElementById("siteNoteInput");
+  const val = input.value.trim();
+  if (!val) { showToast("Pehle note likho.", "err"); return; }
+  siteNotes.push(val);
+  localStorage.setItem("sanhub_site_notes", JSON.stringify(siteNotes));
+  input.value = "";
+  renderSiteNotes();
+});
+document.getElementById("siteNoteInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("siteNoteAddBtn").click();
+});
+renderSiteNotes();
+
+/* ================= HOSTING OVERVIEW ================= */
+function animateCount(el, to){
+  const from = parseInt(el.textContent, 10) || 0;
+  const dur = 500, start = performance.now();
+  function step(t){
+    const p = Math.min(1, (t - start) / dur);
+    el.textContent = Math.round(from + (to - from) * p);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.getElementById("refreshHostingBtn").addEventListener("click", async () => {
+  const token = tokenInput.value.trim();
+  const dot = document.getElementById("connDot");
+  const name = document.getElementById("connName");
+  const sub = document.getElementById("connSub");
+  if (!token) { showToast("Pehle Settings me token daalo.", "err"); goToTab("settings"); return; }
+  dot.classList.remove("on","bad"); dot.classList.add("busy");
+  sub.textContent = "Connect ho raha hai...";
+  const me = await gh("/user", token);
+  if (!me.ok) {
+    dot.classList.remove("busy","on"); dot.classList.add("bad");
+    name.textContent = "Connection failed"; sub.textContent = "Token galat ya expired hai.";
+    showToast("Token galat hai.", "err"); return;
+  }
+  const repos = await gh("/user/repos?per_page=100&sort=updated", token);
+  const data = (repos.ok && Array.isArray(repos.data)) ? repos.data : [];
+  const total = data.length;
+  const live = data.filter(r => r.has_pages).length;
+  const pub = data.filter(r => !r.private).length;
+  const priv = data.filter(r => r.private).length;
+  animateCount(document.getElementById("statTotal"), total);
+  animateCount(document.getElementById("statLive"), live);
+  animateCount(document.getElementById("statPublic"), pub);
+  animateCount(document.getElementById("statPrivate"), priv);
+  dot.classList.remove("busy","bad"); dot.classList.add("on");
+  name.textContent = "Connected as " + me.data.login;
+  sub.textContent = total + " repos • " + live + " live • abhi refresh hua";
+  showToast("Hosting details update ho gayi.", "ok");
+  renderHostList(data, me.data.login, token);
+});
+
+function renderHostList(data, username, token){
+  const hostList = document.getElementById("hostList");
+  if (data.length === 0) { hostList.innerHTML = '<div class="empty-note"><span class="e-ic">📁</span>Koi repo nahi mila.</div>'; return; }
+  hostList.innerHTML = data.map(r => {
+    const liveUrl = "https://" + username.toLowerCase() + ".github.io/" + r.name + "/";
+    return '<div class="host-site" data-repo="'+r.name+'">' +
+      '<div class="host-site-top">' +
+        '<div class="signal"><span class="signal-dot ' + (r.has_pages ? "green" : "red") + '"></span><b title="'+r.name+'">' + r.name + '</b></div>' +
+        '<span class="badge-sm">' + (r.private ? "🔒 Private" : "🌍 Public") + '</span>' +
+      '</div>' +
+      (r.has_pages ? '<div class="site-link-row"><code>' + liveUrl + '</code><button class="mini-btn host-copy" data-url="' + liveUrl + '">📋</button></div>' : '') +
+      '<div class="host-site-actions">' +
+        '<button class="mini-btn host-use" data-repo="' + r.name + '">📂 Use</button>' +
+        '<button class="mini-btn host-vis" data-repo="' + r.name + '" data-private="' + (r.private ? "0" : "1") + '">' + (r.private ? "🌍 Public karo" : "🔒 Private karo") + '</button>' +
+        '<button class="mini-btn host-del" data-repo="' + r.name + '" style="color:var(--red);border-color:rgba(218,54,51,.4);">🗑 Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+
+  hostList.querySelectorAll(".host-copy").forEach(b => b.addEventListener("click", () => copyText(b.getAttribute("data-url"), b)));
+
+  hostList.querySelectorAll(".host-use").forEach(b => b.addEventListener("click", async () => {
+    const repoName = b.getAttribute("data-repo");
+    document.getElementById("repoName").value = repoName;
+    goToTab("home");
+    const file = await gh("/repos/" + username + "/" + repoName + "/contents/index.html", token);
+    if (file.ok) { files["index.html"] = { content: b64DecodeUnicode(file.data.content.replace(/\n/g,"")), encoding:"utf-8" }; switchFile("index.html"); log("✅ " + repoName + " ka code load ho gaya.", "ok"); }
+  }));
+
+  hostList.querySelectorAll(".host-vis").forEach(b => b.addEventListener("click", async () => {
+    const repoName = b.getAttribute("data-repo");
+    const makePrivate = b.getAttribute("data-private") === "1";
+    b.disabled = true; const original = b.textContent; b.textContent = "⏳...";
+    const res = await gh("/repos/" + username + "/" + repoName, token, { method: "PATCH", body: { private: makePrivate } });
+    if (res.ok) { showToast(repoName + " ab " + (makePrivate ? "private" : "public") + " hai.", "ok"); document.getElementById("refreshHostingBtn").click(); }
+    else { showToast("Visibility change fail ho gaya.", "err"); b.disabled = false; b.textContent = original; }
+  }));
+
+  hostList.querySelectorAll(".host-del").forEach(b => b.addEventListener("click", async () => {
+    const repoName = b.getAttribute("data-repo");
+    if (!confirm("Pakka '" + repoName + "' permanently delete karna hai? Ye undo nahi ho sakta.")) return;
+    const res = await gh("/repos/" + username + "/" + repoName, token, { method: "DELETE" });
+    if (res.ok || res.status === 204) { addHistory("Deleted", repoName); showToast("Repo delete ho gaya.", "ok"); document.getElementById("refreshHostingBtn").click(); }
+    else showToast("Delete nahi hua.", "err");
+  }));
+}
+</script>
+</body>
+</html>
